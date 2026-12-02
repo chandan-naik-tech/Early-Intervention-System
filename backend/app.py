@@ -279,21 +279,6 @@ def set_scope():
         path = "/staff"
     return redirect(path)
 
-def _aimlds_demo_creds():
-    creds = {}
-    p = q("select email, plain from users where role='parent' and dept='CSE' and branch='AIML/DS' order by id limit 1", one=True)
-    if p: creds["parent"] = [p["email"], p["plain"] or ""]
-    st = q("select u.email, u.plain, s.usn from users u left join students s on s.id=u.student_id where u.role='student' and u.dept='CSE' and u.branch='AIML/DS' order by u.id limit 1", one=True)
-    if st: creds["student"] = [st["usn"] or st["email"], st["plain"] or ""]
-    adv = q("select email, plain from users where role='faculty' and is_advisor=1 and dept='CSE' and branch='AIML/DS' order by id limit 1", one=True)
-    if adv: creds["advisor"] = [adv["email"], adv["plain"] or ""]
-    fac = q("select email, plain from users where role='faculty' and is_advisor=0 and dept='CSE' and branch='AIML/DS' order by id limit 1", one=True)
-    if not fac: fac = adv
-    if fac: creds["faculty"] = [fac["email"], fac["plain"] or ""]
-    adm = q("select email, plain from users where role='admin' order by id limit 1", one=True)
-    if adm: creds["admin"] = [adm["email"], adm["plain"] or ""]
-    return creds
-
 @app.route("/", methods=["GET", "POST"])
 def login():
     if session.get("uid") and request.method == "GET":
@@ -305,7 +290,6 @@ def login():
     sel_dept_raw = request.values.get("dept", "").strip()
     sel_branch_raw = request.values.get("branch", "").strip()
     sel_dept, sel_branch = config.normalize_scope(sel_dept_raw, sel_branch_raw) if sel_dept_raw else ("", "")
-    demo_creds = _aimlds_demo_creds()
     if request.method == "POST":
         dept, branch = config.normalize_scope(sel_dept_raw, sel_branch_raw)
         ident = request.form.get("email", "").strip().lower()
@@ -334,7 +318,7 @@ def login():
                 )
                 if (u_dept, u_branch) != (dept, branch):
                     flash(f"This account belongs to {config.scope_label(u_dept, u_branch)}, not {config.scope_label(dept, branch)}.")
-                    return render_template("login.html", role=want, sel_dept=dept, sel_branch=branch, demo_creds=demo_creds)
+                    return render_template("login.html", role=want, sel_dept=dept, sel_branch=branch)
                 prev_lang = session.get("lang")
                 user_lang = (u["lang"] if u and "lang" in u.keys() and u["lang"] else None) or prev_lang or "English"
                 session.clear()
@@ -349,8 +333,8 @@ def login():
                 session.update(uid=u["id"], role=u["role"], name=u["name"], lang=user_lang, dept=dept, branch=branch, scope_chosen=False)
                 return redirect("/admin/choose-department")
         flash(tr("Login failed. Check the email and password, and make sure you chose the right role.", cur_l))
-        return render_template("login.html", role=want, sel_dept=dept, sel_branch=branch, demo_creds=demo_creds)
-    return render_template("login.html", role=want, sel_dept=sel_dept, sel_branch=sel_branch, demo_creds=demo_creds)
+        return render_template("login.html", role=want, sel_dept=dept, sel_branch=branch)
+    return render_template("login.html", role=want, sel_dept=sel_dept, sel_branch=sel_branch)
 @app.route("/logout")
 def logout(): session.clear(); return redirect("/")
 

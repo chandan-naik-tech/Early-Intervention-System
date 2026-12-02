@@ -19,6 +19,11 @@ button,.btn{background:var(--brand);color:#fff;border:0;cursor:pointer;border-ra
 body.auth{background:linear-gradient(160deg,#fff 0%,#fde3e3 55%,#f6b9b8 100%)}
 body.auth main{display:grid;place-items:center;min-height:100vh;padding:24px}
 .authcard{width:100%;max-width:440px;background:#fff;border-radius:16px;padding:30px;box-shadow:0 10px 40px #d6455033}.authcard.wide{max-width:560px}.authcard input,.authcard select{width:100%}.authcard h2{margin:6px 0 2px}
+.pw-wrap{position:relative;width:100%}
+.pw-wrap input{padding-right:42px}
+.pw-wrap input::-ms-reveal,.pw-wrap input::-ms-clear{display:none}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#64748b;padding:4px 6px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;line-height:1}
+.pw-toggle:hover{color:var(--deep);background:#fff5f5}
 .dept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .dept-btn{background:#fff;color:var(--deep);border:1.5px solid var(--line);border-radius:12px;padding:14px 12px;text-align:left;display:flex;align-items:center;gap:10px;transition:transform .15s,border-color .15s,background .15s;margin:0}
 .dept-btn:hover{background:#fff5f5;border-color:var(--brand);transform:translateY(-2px)}
