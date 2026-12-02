@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% block body %}
+<div class="authcard wide" id="adm-d1">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+    <div class="logo">🛡️</div>
+    <div>
+      <h2 style="margin:0">{{ T('Admin Portal · Select Department') }}</h2>
+      <p class="sub" style="margin:0">{{ T('Signed in as') }} <b>{{ session.name }}</b> · {{ T('Choose which department to manage') }}</p>
+    </div>
+  </div>
+  {% set dept_icons = {'CSE':'💻','EC':'📡','ME':'⚙️','CV':'🏗️','ROBOTICS':'🤖','EE':'⚡'} %}
+  <div class="dept-grid">
+    {% for d in DEPARTMENTS %}
+    {% if d.branches %}
+    <button type="button" class="dept-btn" onclick="showAdmBranches()">
+      <span class="di">{{ dept_icons.get(d.code, '🏛️') }}</span>
+      <span>
+        <b>{{ d.code }}</b>
+        <small>{{ d.name }} · {{ d.branches|length }} Branches</small>
+      </span>
+    </button>
+    {% else %}
+    <form method="post" action="/set-scope" style="margin:0">
+      <input type="hidden" name="dept" value="{{ d.code }}">
+      <input type="hidden" name="branch" value="">
+      <button type="submit" class="dept-btn" style="width:100%">
+        <span class="di">{{ dept_icons.get(d.code, '🏛️') }}</span>
+        <span>
+          <b>{{ d.code }}</b>
+          <small>{{ d.name }}</small>
+        </span>
+      </button>
+    </form>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <p style="margin-bottom:0;text-align:right"><a href="/logout">{{ T('Log out') }}</a></p>
+</div>
+
+<div class="authcard wide" id="adm-d2" hidden>
+  <span class="scope-pill">💻 CSE · Computer Science &amp; Engineering</span>
+  <h2>{{ T('Select Branch') }}</h2>
+  <p class="sub">{{ T('Choose which branch in CSE to open.') }}</p>
+  <div class="dept-grid" style="grid-template-columns:1fr">
+    {% for b, desc, ico in [('AIML/DS','Artificial Intelligence, Machine Learning & Data Science','🤖'),('CS','Computer Science & Engineering','💻'),('IS','Information Science & Engineering','🌐')] %}
+    <form method="post" action="/set-scope" style="margin:0">
+      <input type="hidden" name="dept" value="CSE">
+      <input type="hidden" name="branch" value="{{ b }}">
+      <button type="submit" class="dept-btn" style="width:100%">
+        <span class="di">{{ ico }}</span>
+        <span><b>{{ b }}</b><small>{{ desc }}</small></span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  <p style="margin-bottom:0"><a href="#" onclick="showAdmDepts();return false">← {{ T('Change Department') }}</a></p>
+</div>
+
+<script>
+function showAdmBranches(){
+  document.getElementById('adm-d1').hidden = true;
+  document.getElementById('adm-d2').hidden = false;
+}
+function showAdmDepts(){
+  document.getElementById('adm-d2').hidden = true;
+  document.getElementById('adm-d1').hidden = false;
+}
+</script>
+{% endblock %}

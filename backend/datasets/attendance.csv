@@ -1,0 +1,487 @@
+student_id,date,present,marked_by,subject
+2,2026-11-21,1,Renisha Ma'am,CN
+2,2026-11-21,1,Renisha Ma'am,CN Lab
+2,2026-11-21,1,Veena Ma'am,CV
+2,2026-11-21,1,Sharadhi Ma'am,DV lab
+2,2026-11-21,1,Pratibha Ma'am,EVS
+2,2026-11-21,1,Rafeeq Sir,RM
+2,2026-11-21,1,S G Bagwath,SE
+2,2026-11-21,1,Dr. J Anwar sir,TOC
+3,2026-11-21,1,Renisha Ma'am,CN
+3,2026-11-21,1,Renisha Ma'am,CN Lab
+3,2026-11-21,1,Veena Ma'am,CV
+3,2026-11-21,1,Sharadhi Ma'am,DV lab
+3,2026-11-21,1,Pratibha Ma'am,EVS
+3,2026-11-21,1,Rafeeq Sir,RM
+3,2026-11-21,1,S G Bagwath,SE
+3,2026-11-21,1,Dr. J Anwar sir,TOC
+4,2026-11-21,1,Renisha Ma'am,CN
+4,2026-11-21,1,Renisha Ma'am,CN Lab
+4,2026-11-21,1,Veena Ma'am,CV
+4,2026-11-21,1,Sharadhi Ma'am,DV lab
+4,2026-11-21,1,Pratibha Ma'am,EVS
+4,2026-11-21,1,Rafeeq Sir,RM
+4,2026-11-21,1,S G Bagwath,SE
+4,2026-11-21,1,Dr. J Anwar sir,TOC
+5,2026-11-21,1,Renisha Ma'am,CN
+5,2026-11-21,1,Renisha Ma'am,CN Lab
+5,2026-11-21,1,Veena Ma'am,CV
+5,2026-11-21,1,Sharadhi Ma'am,DV lab
+5,2026-11-21,1,Pratibha Ma'am,EVS
+5,2026-11-21,1,Rafeeq Sir,RM
+5,2026-11-21,1,S G Bagwath,SE
+5,2026-11-21,1,Dr. J Anwar sir,TOC
+6,2026-11-21,1,Renisha Ma'am,CN
+6,2026-11-21,1,Renisha Ma'am,CN Lab
+6,2026-11-21,1,Veena Ma'am,CV
+6,2026-11-21,1,Sharadhi Ma'am,DV lab
+6,2026-11-21,1,Pratibha Ma'am,EVS
+6,2026-11-21,1,Rafeeq Sir,RM
+6,2026-11-21,1,S G Bagwath,SE
+6,2026-11-21,1,Dr. J Anwar sir,TOC
+7,2026-11-21,1,Renisha Ma'am,CN
+7,2026-11-21,1,Renisha Ma'am,CN Lab
+7,2026-11-21,1,Veena Ma'am,CV
+7,2026-11-21,1,Sharadhi Ma'am,DV lab
+7,2026-11-21,1,Pratibha Ma'am,EVS
+7,2026-11-21,1,Rafeeq Sir,RM
+7,2026-11-21,1,S G Bagwath,SE
+7,2026-11-21,1,Dr. J Anwar sir,TOC
+8,2026-11-21,1,Renisha Ma'am,CN
+8,2026-11-21,1,Renisha Ma'am,CN Lab
+8,2026-11-21,1,Veena Ma'am,CV
+8,2026-11-21,1,Sharadhi Ma'am,DV lab
+8,2026-11-21,1,Pratibha Ma'am,EVS
+8,2026-11-21,1,Rafeeq Sir,RM
+8,2026-11-21,1,S G Bagwath,SE
+8,2026-11-21,1,Dr. J Anwar sir,TOC
+9,2026-11-21,1,Renisha Ma'am,CN
+9,2026-11-21,1,Renisha Ma'am,CN Lab
+9,2026-11-21,1,Veena Ma'am,CV
+9,2026-11-21,1,Sharadhi Ma'am,DV lab
+9,2026-11-21,1,Pratibha Ma'am,EVS
+9,2026-11-21,1,Rafeeq Sir,RM
+9,2026-11-21,1,S G Bagwath,SE
+9,2026-11-21,1,Dr. J Anwar sir,TOC
+10,2026-11-21,1,Renisha Ma'am,CN
+10,2026-11-21,1,Renisha Ma'am,CN Lab
+10,2026-11-21,1,Veena Ma'am,CV
+10,2026-11-21,1,Sharadhi Ma'am,DV lab
+10,2026-11-21,1,Pratibha Ma'am,EVS
+10,2026-11-21,1,Rafeeq Sir,RM
+10,2026-11-21,1,S G Bagwath,SE
+10,2026-11-21,1,Dr. J Anwar sir,TOC
+11,2026-11-21,1,Renisha Ma'am,CN
+11,2026-11-21,1,Renisha Ma'am,CN Lab
+11,2026-11-21,1,Veena Ma'am,CV
+11,2026-11-21,1,Sharadhi Ma'am,DV lab
+11,2026-11-21,1,Pratibha Ma'am,EVS
+11,2026-11-21,1,Rafeeq Sir,RM
+11,2026-11-21,1,S G Bagwath,SE
+11,2026-11-21,1,Dr. J Anwar sir,TOC
+12,2026-11-21,1,Renisha Ma'am,CN
+12,2026-11-21,1,Renisha Ma'am,CN Lab
+12,2026-11-21,1,Veena Ma'am,CV
+12,2026-11-21,1,Sharadhi Ma'am,DV lab
+12,2026-11-21,1,Pratibha Ma'am,EVS
+12,2026-11-21,1,Rafeeq Sir,RM
+12,2026-11-21,1,S G Bagwath,SE
+12,2026-11-21,1,Dr. J Anwar sir,TOC
+13,2026-11-21,1,Renisha Ma'am,CN
+13,2026-11-21,1,Renisha Ma'am,CN Lab
+13,2026-11-21,1,Veena Ma'am,CV
+13,2026-11-21,1,Sharadhi Ma'am,DV lab
+13,2026-11-21,1,Pratibha Ma'am,EVS
+13,2026-11-21,1,Rafeeq Sir,RM
+13,2026-11-21,1,S G Bagwath,SE
+13,2026-11-21,1,Dr. J Anwar sir,TOC
+14,2026-11-21,1,Renisha Ma'am,CN
+14,2026-11-21,1,Renisha Ma'am,CN Lab
+14,2026-11-21,1,Veena Ma'am,CV
+14,2026-11-21,1,Sharadhi Ma'am,DV lab
+14,2026-11-21,1,Pratibha Ma'am,EVS
+14,2026-11-21,1,Rafeeq Sir,RM
+14,2026-11-21,1,S G Bagwath,SE
+14,2026-11-21,1,Dr. J Anwar sir,TOC
+15,2026-11-21,1,Renisha Ma'am,CN
+15,2026-11-21,1,Renisha Ma'am,CN Lab
+15,2026-11-21,1,Veena Ma'am,CV
+15,2026-11-21,1,Sharadhi Ma'am,DV lab
+15,2026-11-21,1,Pratibha Ma'am,EVS
+15,2026-11-21,1,Rafeeq Sir,RM
+15,2026-11-21,1,S G Bagwath,SE
+15,2026-11-21,1,Dr. J Anwar sir,TOC
+16,2026-11-21,1,Renisha Ma'am,CN
+16,2026-11-21,1,Renisha Ma'am,CN Lab
+16,2026-11-21,1,Veena Ma'am,CV
+16,2026-11-21,1,Sharadhi Ma'am,DV lab
+16,2026-11-21,1,Pratibha Ma'am,EVS
+16,2026-11-21,1,Rafeeq Sir,RM
+16,2026-11-21,1,S G Bagwath,SE
+16,2026-11-21,1,Dr. J Anwar sir,TOC
+17,2026-11-21,1,Renisha Ma'am,CN
+17,2026-11-21,1,Renisha Ma'am,CN Lab
+17,2026-11-21,1,Veena Ma'am,CV
+17,2026-11-21,1,Sharadhi Ma'am,DV lab
+17,2026-11-21,1,Pratibha Ma'am,EVS
+17,2026-11-21,1,Rafeeq Sir,RM
+17,2026-11-21,1,S G Bagwath,SE
+17,2026-11-21,1,Dr. J Anwar sir,TOC
+18,2026-11-21,1,Renisha Ma'am,CN
+18,2026-11-21,1,Renisha Ma'am,CN Lab
+18,2026-11-21,1,Veena Ma'am,CV
+18,2026-11-21,1,Sharadhi Ma'am,DV lab
+18,2026-11-21,1,Pratibha Ma'am,EVS
+18,2026-11-21,1,Rafeeq Sir,RM
+18,2026-11-21,1,S G Bagwath,SE
+18,2026-11-21,1,Dr. J Anwar sir,TOC
+19,2026-11-21,1,Renisha Ma'am,CN
+19,2026-11-21,1,Renisha Ma'am,CN Lab
+19,2026-11-21,1,Veena Ma'am,CV
+19,2026-11-21,1,Sharadhi Ma'am,DV lab
+19,2026-11-21,1,Pratibha Ma'am,EVS
+19,2026-11-21,1,Rafeeq Sir,RM
+19,2026-11-21,1,S G Bagwath,SE
+19,2026-11-21,1,Dr. J Anwar sir,TOC
+20,2026-11-21,1,Renisha Ma'am,CN
+20,2026-11-21,1,Renisha Ma'am,CN Lab
+20,2026-11-21,1,Veena Ma'am,CV
+20,2026-11-21,1,Sharadhi Ma'am,DV lab
+20,2026-11-21,1,Pratibha Ma'am,EVS
+20,2026-11-21,1,Rafeeq Sir,RM
+20,2026-11-21,1,S G Bagwath,SE
+20,2026-11-21,1,Dr. J Anwar sir,TOC
+21,2026-11-21,1,Renisha Ma'am,CN
+21,2026-11-21,1,Renisha Ma'am,CN Lab
+21,2026-11-21,1,Veena Ma'am,CV
+21,2026-11-21,1,Sharadhi Ma'am,DV lab
+21,2026-11-21,1,Pratibha Ma'am,EVS
+21,2026-11-21,1,Rafeeq Sir,RM
+21,2026-11-21,1,S G Bagwath,SE
+21,2026-11-21,1,Dr. J Anwar sir,TOC
+22,2026-11-21,1,Renisha Ma'am,CN
+22,2026-11-21,1,Renisha Ma'am,CN Lab
+22,2026-11-21,1,Veena Ma'am,CV
+22,2026-11-21,1,Sharadhi Ma'am,DV lab
+22,2026-11-21,1,Pratibha Ma'am,EVS
+22,2026-11-21,1,Rafeeq Sir,RM
+22,2026-11-21,1,S G Bagwath,SE
+22,2026-11-21,1,Dr. J Anwar sir,TOC
+25,2026-11-21,1,Renisha Ma'am,CN
+25,2026-11-21,1,Renisha Ma'am,CN Lab
+25,2026-11-21,1,Veena Ma'am,CV
+25,2026-11-21,1,Sharadhi Ma'am,DV lab
+25,2026-11-21,1,Pratibha Ma'am,EVS
+25,2026-11-21,1,Rafeeq Sir,RM
+25,2026-11-21,1,S G Bagwath,SE
+25,2026-11-21,1,Dr. J Anwar sir,TOC
+26,2026-11-21,1,Renisha Ma'am,CN
+26,2026-11-21,1,Renisha Ma'am,CN Lab
+26,2026-11-21,1,Veena Ma'am,CV
+26,2026-11-21,1,Sharadhi Ma'am,DV lab
+26,2026-11-21,1,Pratibha Ma'am,EVS
+26,2026-11-21,1,Rafeeq Sir,RM
+26,2026-11-21,1,S G Bagwath,SE
+26,2026-11-21,1,Dr. J Anwar sir,TOC
+27,2026-11-21,1,Renisha Ma'am,CN
+27,2026-11-21,1,Renisha Ma'am,CN Lab
+27,2026-11-21,1,Veena Ma'am,CV
+27,2026-11-21,1,Sharadhi Ma'am,DV lab
+27,2026-11-21,1,Pratibha Ma'am,EVS
+27,2026-11-21,1,Rafeeq Sir,RM
+27,2026-11-21,1,S G Bagwath,SE
+27,2026-11-21,1,Dr. J Anwar sir,TOC
+31,2026-11-21,1,Renisha Ma'am,CN
+31,2026-11-21,1,Renisha Ma'am,CN Lab
+31,2026-11-21,1,Veena Ma'am,CV
+31,2026-11-21,1,Sharadhi Ma'am,DV lab
+31,2026-11-21,1,Pratibha Ma'am,EVS
+31,2026-11-21,1,Rafeeq Sir,RM
+31,2026-11-21,1,S G Bagwath,SE
+31,2026-11-21,1,Dr. J Anwar sir,TOC
+32,2026-11-21,1,Renisha Ma'am,CN
+32,2026-11-21,1,Renisha Ma'am,CN Lab
+32,2026-11-21,1,Veena Ma'am,CV
+32,2026-11-21,1,Sharadhi Ma'am,DV lab
+32,2026-11-21,1,Pratibha Ma'am,EVS
+32,2026-11-21,1,Rafeeq Sir,RM
+32,2026-11-21,1,S G Bagwath,SE
+32,2026-11-21,1,Dr. J Anwar sir,TOC
+33,2026-11-21,1,Renisha Ma'am,CN
+33,2026-11-21,1,Renisha Ma'am,CN Lab
+33,2026-11-21,1,Veena Ma'am,CV
+33,2026-11-21,1,Sharadhi Ma'am,DV lab
+33,2026-11-21,1,Pratibha Ma'am,EVS
+33,2026-11-21,1,Rafeeq Sir,RM
+33,2026-11-21,1,S G Bagwath,SE
+33,2026-11-21,1,Dr. J Anwar sir,TOC
+34,2026-11-21,1,Renisha Ma'am,CN
+34,2026-11-21,1,Renisha Ma'am,CN Lab
+34,2026-11-21,1,Veena Ma'am,CV
+34,2026-11-21,1,Sharadhi Ma'am,DV lab
+34,2026-11-21,1,Pratibha Ma'am,EVS
+34,2026-11-21,1,Rafeeq Sir,RM
+34,2026-11-21,1,S G Bagwath,SE
+34,2026-11-21,1,Dr. J Anwar sir,TOC
+35,2026-11-21,1,Renisha Ma'am,CN
+35,2026-11-21,1,Renisha Ma'am,CN Lab
+35,2026-11-21,1,Veena Ma'am,CV
+35,2026-11-21,1,Sharadhi Ma'am,DV lab
+35,2026-11-21,1,Pratibha Ma'am,EVS
+35,2026-11-21,1,Rafeeq Sir,RM
+35,2026-11-21,1,S G Bagwath,SE
+35,2026-11-21,1,Dr. J Anwar sir,TOC
+36,2026-11-21,1,Renisha Ma'am,CN
+36,2026-11-21,1,Renisha Ma'am,CN Lab
+36,2026-11-21,1,Veena Ma'am,CV
+36,2026-11-21,1,Sharadhi Ma'am,DV lab
+36,2026-11-21,1,Pratibha Ma'am,EVS
+36,2026-11-21,1,Rafeeq Sir,RM
+36,2026-11-21,1,S G Bagwath,SE
+36,2026-11-21,1,Dr. J Anwar sir,TOC
+37,2026-11-21,1,Renisha Ma'am,CN
+37,2026-11-21,1,Renisha Ma'am,CN Lab
+37,2026-11-21,1,Veena Ma'am,CV
+37,2026-11-21,1,Sharadhi Ma'am,DV lab
+37,2026-11-21,1,Pratibha Ma'am,EVS
+37,2026-11-21,1,Rafeeq Sir,RM
+37,2026-11-21,1,S G Bagwath,SE
+37,2026-11-21,1,Dr. J Anwar sir,TOC
+38,2026-11-21,1,Renisha Ma'am,CN
+38,2026-11-21,1,Renisha Ma'am,CN Lab
+38,2026-11-21,1,Veena Ma'am,CV
+38,2026-11-21,1,Sharadhi Ma'am,DV lab
+38,2026-11-21,1,Pratibha Ma'am,EVS
+38,2026-11-21,1,Rafeeq Sir,RM
+38,2026-11-21,1,S G Bagwath,SE
+38,2026-11-21,1,Dr. J Anwar sir,TOC
+39,2026-11-21,1,Renisha Ma'am,CN
+39,2026-11-21,1,Renisha Ma'am,CN Lab
+39,2026-11-21,1,Veena Ma'am,CV
+39,2026-11-21,1,Sharadhi Ma'am,DV lab
+39,2026-11-21,1,Pratibha Ma'am,EVS
+39,2026-11-21,1,Rafeeq Sir,RM
+39,2026-11-21,1,S G Bagwath,SE
+39,2026-11-21,1,Dr. J Anwar sir,TOC
+40,2026-11-21,1,Renisha Ma'am,CN
+40,2026-11-21,1,Renisha Ma'am,CN Lab
+40,2026-11-21,1,Veena Ma'am,CV
+40,2026-11-21,1,Sharadhi Ma'am,DV lab
+40,2026-11-21,1,Pratibha Ma'am,EVS
+40,2026-11-21,1,Rafeeq Sir,RM
+40,2026-11-21,1,S G Bagwath,SE
+40,2026-11-21,1,Dr. J Anwar sir,TOC
+41,2026-11-21,1,Renisha Ma'am,CN
+41,2026-11-21,1,Renisha Ma'am,CN Lab
+41,2026-11-21,1,Veena Ma'am,CV
+41,2026-11-21,1,Sharadhi Ma'am,DV lab
+41,2026-11-21,1,Pratibha Ma'am,EVS
+41,2026-11-21,1,Rafeeq Sir,RM
+41,2026-11-21,1,S G Bagwath,SE
+41,2026-11-21,1,Dr. J Anwar sir,TOC
+42,2026-11-21,1,Renisha Ma'am,CN
+42,2026-11-21,1,Renisha Ma'am,CN Lab
+42,2026-11-21,1,Veena Ma'am,CV
+42,2026-11-21,1,Sharadhi Ma'am,DV lab
+42,2026-11-21,1,Pratibha Ma'am,EVS
+42,2026-11-21,1,Rafeeq Sir,RM
+42,2026-11-21,1,S G Bagwath,SE
+42,2026-11-21,1,Dr. J Anwar sir,TOC
+43,2026-11-21,1,Renisha Ma'am,CN
+43,2026-11-21,1,Renisha Ma'am,CN Lab
+43,2026-11-21,1,Veena Ma'am,CV
+43,2026-11-21,1,Sharadhi Ma'am,DV lab
+43,2026-11-21,1,Pratibha Ma'am,EVS
+43,2026-11-21,1,Rafeeq Sir,RM
+43,2026-11-21,1,S G Bagwath,SE
+43,2026-11-21,1,Dr. J Anwar sir,TOC
+44,2026-11-21,1,Renisha Ma'am,CN
+44,2026-11-21,1,Renisha Ma'am,CN Lab
+44,2026-11-21,1,Veena Ma'am,CV
+44,2026-11-21,1,Sharadhi Ma'am,DV lab
+44,2026-11-21,1,Pratibha Ma'am,EVS
+44,2026-11-21,1,Rafeeq Sir,RM
+44,2026-11-21,1,S G Bagwath,SE
+44,2026-11-21,1,Dr. J Anwar sir,TOC
+45,2026-11-21,1,Renisha Ma'am,CN
+45,2026-11-21,1,Renisha Ma'am,CN Lab
+45,2026-11-21,1,Veena Ma'am,CV
+45,2026-11-21,1,Sharadhi Ma'am,DV lab
+45,2026-11-21,1,Pratibha Ma'am,EVS
+45,2026-11-21,1,Rafeeq Sir,RM
+45,2026-11-21,1,S G Bagwath,SE
+45,2026-11-21,1,Dr. J Anwar sir,TOC
+46,2026-11-21,1,Renisha Ma'am,CN
+46,2026-11-21,1,Renisha Ma'am,CN Lab
+46,2026-11-21,1,Veena Ma'am,CV
+46,2026-11-21,1,Sharadhi Ma'am,DV lab
+46,2026-11-21,1,Pratibha Ma'am,EVS
+46,2026-11-21,1,Rafeeq Sir,RM
+46,2026-11-21,1,S G Bagwath,SE
+46,2026-11-21,1,Dr. J Anwar sir,TOC
+47,2026-11-21,1,Renisha Ma'am,CN
+47,2026-11-21,1,Renisha Ma'am,CN Lab
+47,2026-11-21,1,Veena Ma'am,CV
+47,2026-11-21,1,Sharadhi Ma'am,DV lab
+47,2026-11-21,1,Pratibha Ma'am,EVS
+47,2026-11-21,1,Rafeeq Sir,RM
+47,2026-11-21,1,S G Bagwath,SE
+47,2026-11-21,1,Dr. J Anwar sir,TOC
+48,2026-11-21,1,Renisha Ma'am,CN
+48,2026-11-21,1,Renisha Ma'am,CN Lab
+48,2026-11-21,1,Veena Ma'am,CV
+48,2026-11-21,1,Sharadhi Ma'am,DV lab
+48,2026-11-21,1,Pratibha Ma'am,EVS
+48,2026-11-21,1,Rafeeq Sir,RM
+48,2026-11-21,1,S G Bagwath,SE
+48,2026-11-21,1,Dr. J Anwar sir,TOC
+49,2026-11-21,1,Renisha Ma'am,CN
+49,2026-11-21,1,Renisha Ma'am,CN Lab
+49,2026-11-21,1,Veena Ma'am,CV
+49,2026-11-21,1,Sharadhi Ma'am,DV lab
+49,2026-11-21,1,Pratibha Ma'am,EVS
+49,2026-11-21,1,Rafeeq Sir,RM
+49,2026-11-21,1,S G Bagwath,SE
+49,2026-11-21,1,Dr. J Anwar sir,TOC
+50,2026-11-21,1,Renisha Ma'am,CN
+50,2026-11-21,1,Renisha Ma'am,CN Lab
+50,2026-11-21,1,Veena Ma'am,CV
+50,2026-11-21,1,Sharadhi Ma'am,DV lab
+50,2026-11-21,1,Pratibha Ma'am,EVS
+50,2026-11-21,1,Rafeeq Sir,RM
+50,2026-11-21,1,S G Bagwath,SE
+50,2026-11-21,1,Dr. J Anwar sir,TOC
+51,2026-11-21,1,Renisha Ma'am,CN
+51,2026-11-21,1,Renisha Ma'am,CN Lab
+51,2026-11-21,1,Veena Ma'am,CV
+51,2026-11-21,1,Sharadhi Ma'am,DV lab
+51,2026-11-21,1,Pratibha Ma'am,EVS
+51,2026-11-21,1,Rafeeq Sir,RM
+51,2026-11-21,1,S G Bagwath,SE
+51,2026-11-21,1,Dr. J Anwar sir,TOC
+52,2026-11-21,1,Renisha Ma'am,CN
+52,2026-11-21,1,Renisha Ma'am,CN Lab
+52,2026-11-21,1,Veena Ma'am,CV
+52,2026-11-21,1,Sharadhi Ma'am,DV lab
+52,2026-11-21,1,Pratibha Ma'am,EVS
+52,2026-11-21,1,Rafeeq Sir,RM
+52,2026-11-21,1,S G Bagwath,SE
+52,2026-11-21,1,Dr. J Anwar sir,TOC
+53,2026-11-21,1,Renisha Ma'am,CN
+53,2026-11-21,1,Renisha Ma'am,CN Lab
+53,2026-11-21,1,Veena Ma'am,CV
+53,2026-11-21,1,Sharadhi Ma'am,DV lab
+53,2026-11-21,1,Pratibha Ma'am,EVS
+53,2026-11-21,1,Rafeeq Sir,RM
+53,2026-11-21,1,S G Bagwath,SE
+53,2026-11-21,1,Dr. J Anwar sir,TOC
+54,2026-11-21,1,Renisha Ma'am,CN
+54,2026-11-21,1,Renisha Ma'am,CN Lab
+54,2026-11-21,1,Veena Ma'am,CV
+54,2026-11-21,1,Sharadhi Ma'am,DV lab
+54,2026-11-21,1,Pratibha Ma'am,EVS
+54,2026-11-21,1,Rafeeq Sir,RM
+54,2026-11-21,1,S G Bagwath,SE
+54,2026-11-21,1,Dr. J Anwar sir,TOC
+55,2026-11-21,1,Renisha Ma'am,CN
+55,2026-11-21,1,Renisha Ma'am,CN Lab
+55,2026-11-21,1,Veena Ma'am,CV
+55,2026-11-21,1,Sharadhi Ma'am,DV lab
+55,2026-11-21,1,Pratibha Ma'am,EVS
+55,2026-11-21,1,Rafeeq Sir,RM
+55,2026-11-21,1,S G Bagwath,SE
+55,2026-11-21,1,Dr. J Anwar sir,TOC
+56,2026-11-21,1,Renisha Ma'am,CN
+56,2026-11-21,1,Renisha Ma'am,CN Lab
+56,2026-11-21,1,Veena Ma'am,CV
+56,2026-11-21,1,Sharadhi Ma'am,DV lab
+56,2026-11-21,1,Pratibha Ma'am,EVS
+56,2026-11-21,1,Rafeeq Sir,RM
+56,2026-11-21,1,S G Bagwath,SE
+56,2026-11-21,1,Dr. J Anwar sir,TOC
+57,2026-11-21,1,Renisha Ma'am,CN
+57,2026-11-21,1,Renisha Ma'am,CN Lab
+57,2026-11-21,1,Veena Ma'am,CV
+57,2026-11-21,1,Sharadhi Ma'am,DV lab
+57,2026-11-21,1,Pratibha Ma'am,EVS
+57,2026-11-21,1,Rafeeq Sir,RM
+57,2026-11-21,1,S G Bagwath,SE
+57,2026-11-21,1,Dr. J Anwar sir,TOC
+58,2026-11-21,1,Renisha Ma'am,CN
+58,2026-11-21,1,Renisha Ma'am,CN Lab
+58,2026-11-21,1,Veena Ma'am,CV
+58,2026-11-21,1,Sharadhi Ma'am,DV lab
+58,2026-11-21,1,Pratibha Ma'am,EVS
+58,2026-11-21,1,Rafeeq Sir,RM
+58,2026-11-21,1,S G Bagwath,SE
+58,2026-11-21,1,Dr. J Anwar sir,TOC
+2,2026-11-20,1,Admin,CN
+3,2026-11-20,0,Admin,CN
+4,2026-11-20,1,Admin,CN
+33,2026-11-20,0,Admin,CN
+34,2026-11-20,0,Admin,CN
+35,2026-11-20,1,Admin,CN
+36,2026-11-20,0,Admin,CN
+37,2026-11-20,0,Admin,CN
+38,2026-11-20,0,Admin,CN
+39,2026-11-20,1,Admin,CN
+2,2026-11-19,1,Admin,CN
+3,2026-11-19,0,Admin,CN
+4,2026-11-19,1,Admin,CN
+33,2026-11-19,0,Admin,CN
+34,2026-11-19,1,Admin,CN
+35,2026-11-19,0,Admin,CN
+36,2026-11-19,1,Admin,CN
+37,2026-11-19,1,Admin,CN
+38,2026-11-19,0,Admin,CN
+39,2026-11-19,1,Admin,CN
+2,2026-11-18,1,Admin,CN
+3,2026-11-18,0,Admin,CN
+4,2026-11-18,0,Admin,CN
+33,2026-11-18,0,Admin,CN
+34,2026-11-18,0,Admin,CN
+35,2026-11-18,0,Admin,CN
+36,2026-11-18,0,Admin,CN
+37,2026-11-18,0,Admin,CN
+38,2026-11-18,0,Admin,CN
+39,2026-11-18,0,Admin,CN
+2,2026-11-17,1,Admin,CN
+3,2026-11-17,0,Admin,CN
+4,2026-11-17,0,Admin,CN
+33,2026-11-17,1,Admin,CN
+34,2026-11-17,0,Admin,CN
+35,2026-11-17,0,Admin,CN
+36,2026-11-17,0,Admin,CN
+37,2026-11-17,0,Admin,CN
+38,2026-11-17,0,Admin,CN
+39,2026-11-17,1,Admin,CN
+2,2026-11-16,1,Admin,CN
+3,2026-11-16,0,Admin,CN
+4,2026-11-16,0,Admin,CN
+33,2026-11-16,0,Admin,CN
+34,2026-11-16,0,Admin,CN
+35,2026-11-16,0,Admin,CN
+36,2026-11-16,0,Admin,CN
+37,2026-11-16,0,Admin,CN
+38,2026-11-16,0,Admin,CN
+39,2026-11-16,1,Admin,CN
+2,2026-11-22,1,Renisha Ma'am,CN Lab
+3,2026-11-22,1,Renisha Ma'am,CN Lab
+4,2026-11-22,0,Renisha Ma'am,CN Lab
+33,2026-11-22,0,Renisha Ma'am,CN Lab
+34,2026-11-22,0,Renisha Ma'am,CN Lab
+35,2026-11-22,1,Renisha Ma'am,CN Lab
+36,2026-11-22,0,Renisha Ma'am,CN Lab
+37,2026-11-22,0,Renisha Ma'am,CN Lab
+38,2026-11-22,0,Renisha Ma'am,CN Lab
+39,2026-11-22,1,Renisha Ma'am,CN Lab
+2,2026-11-23,1,Renisha Ma'am,CN
+3,2026-11-23,1,Renisha Ma'am,CN
+4,2026-11-23,1,Renisha Ma'am,CN
+33,2026-11-23,1,Renisha Ma'am,CN
+34,2026-11-23,1,Renisha Ma'am,CN
+35,2026-11-23,1,Renisha Ma'am,CN
+36,2026-11-23,1,Renisha Ma'am,CN
+37,2026-11-23,1,Renisha Ma'am,CN
+38,2026-11-23,1,Renisha Ma'am,CN
+39,2026-11-23,1,Renisha Ma'am,CN

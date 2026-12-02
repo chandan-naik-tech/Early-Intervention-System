@@ -1,0 +1,493 @@
+{% extends "base.html" %}{% block body %}
+
+{% if is_parent %}
+<!-- ================= PARENT ASSIGNMENTS OVERVIEW ================= -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+  <div>
+    <h2 style="margin:0 0 4px">{{ T('Assignments') }} &amp; Deadlines · <span style="color:var(--brand)">{{ s.name }}</span></h2>
+    <p class="muted" style="margin:0">{{ T('USN') }}: <b>{{ s.usn or '-' }}</b> · {{ T('Roll') }}: <b>{{ s.roll }}</b> · {{ T('Semester') }} <b>{{ sem }}</b> · {{ s.class }}</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center" class="no-print">
+    <a href="{{ '/student' if session.role == 'student' else '/parent' }}" class="btn" style="background:#5c1a20;text-decoration:none;padding:8px 14px">← {{ T('Back to Dashboard') }}</a>
+    <a href="/academics" class="btn" style="background:#20639b;text-decoration:none;padding:8px 14px">📊 {{ T('Academics Report') }}</a>
+    <button type="button" onclick="window.print()" style="padding:8px 16px">🖨️ {{ T('Print report') }}</button>
+  </div>
+</div>
+
+<div class="grid4" style="margin-bottom:20px">
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('TOTAL ASSIGNMENTS') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:var(--deep)">{{ tot }}</div>
+    <small style="color:#777">{{ T('Subject tasks declared') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('SUBMITTED ON TIME') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:var(--green)">{{ on_time }}</div>
+    <small style="color:#777">{{ ((on_time / tot * 100)|round|int) if tot > 0 else 100 }}% {{ T('On time') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('DELAYED SUBMISSIONS') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:{{ 'var(--red)' if late_cnt > 0 else 'var(--green)' }}">{{ late_cnt }}</div>
+    <small style="color:#777">{{ T('Past due date') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('AVG LATENESS (DAYS)') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:{{ 'var(--red)' if avg_late > 1 else 'var(--green)' }}">
+      {{ avg_late }} <small style="font-size:0.95rem;font-weight:600;opacity:0.7">{{ T('days') }}</small>
+    </div>
+    <small style="color:#777">{{ T('Directly impacts final exam prediction') }}</small>
+  </div>
+</div>
+
+<div class="card overflow" style="margin-bottom:24px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div>
+      <h3 style="margin:0;font-size:1.25rem;color:var(--deep)">📝 {{ T('Subject-wise Assignment Tracker') }}</h3>
+      <p style="margin:2px 0 0;font-size:0.88rem;color:#666">{{ T('Declared last dates and submission delay evaluation per course') }}</p>
+    </div>
+    <span class="tag s" style="font-size:0.85rem;padding:4px 12px">{{ T('Total') }}: {{ subs|length }}</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr style="background:#fff9f9">
+        <th style="min-width:140px">{{ T('Subject') }}</th>
+        <th style="min-width:220px">{{ T('Assignment Title') }}</th>
+        <th style="text-align:center;min-width:120px">{{ T('Last Date (Due)') }}</th>
+        <th style="text-align:center;min-width:130px">{{ T('Submission Date') }}</th>
+        <th style="text-align:center;min-width:140px">{{ T('Submission Status') }}</th>
+        <th style="text-align:center;min-width:130px">{{ T('Delay Evaluation') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for x in subs %}
+      <tr>
+        <td>
+          <span class="tag" style="background:#5c1a20;color:#fff;font-weight:700;font-size:0.85rem">{{ x.subject or 'General' }}</span>
+        </td>
+        <td>
+          <b style="color:var(--deep);font-size:0.95rem">{{ x.title }}</b>
+          {% if x.description %}
+          <div style="font-size:0.8rem;color:#666;margin-top:2px">{{ x.description }}</div>
+          {% endif %}
+        </td>
+        <td style="text-align:center;font-weight:700;color:#444">
+          {{ x.due_date if x.due_date else '-' }}
+        </td>
+        <td style="text-align:center">
+          {% if x.submitted_date %}
+            <span style="font-weight:600;color:var(--deep)">{{ x.submitted_date }}</span>
+          {% elif x.status == 'pending' %}
+            <span style="color:#d97706;font-weight:600">Pending</span>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if x.status == 'pending' %}
+            {% if (x.days_late or 0) > 0 %}
+              <span class="tag r" style="font-weight:700;font-size:0.8rem">⚠️ Overdue</span>
+            {% else %}
+              <span class="tag" style="background:#fef3c7;color:#92400e;font-weight:700;font-size:0.8rem">⏳ Pending</span>
+            {% endif %}
+          {% else %}
+            <span class="tag s" style="font-weight:700;font-size:0.8rem">✓ Submitted</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if (x.days_late or 0) > 0 %}
+            <span class="tag r" style="font-weight:700;font-size:0.85rem">
+              {{ x.days_late }} {{ T('day(s) late') }}
+            </span>
+          {% else %}
+            <span class="tag s" style="font-weight:700;font-size:0.85rem">
+              ✓ {{ T('On time') }}
+            </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;padding:24px;color:#888">No assignments recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="padding:14px 18px;background:#f9fafb;border-left:4px solid var(--brand)">
+  <h4 style="margin:0 0 4px;color:var(--deep)">💡 How Assignment Delays Affect Final Exam Scores</h4>
+  <p style="margin:0;font-size:0.88rem;color:#555">
+    The Early Intervention ML Engine factors in your child's <b>Attendance %</b>, <b>Internal Test Scores</b>, and <b>Average Assignment Delay</b>. Submitting assignments on or before the declared last date helps maximize the predicted final grade and keeps the student out of academic risk.
+  </p>
+</div>
+
+{% else %}
+<!-- ================= STAFF / FACULTY / ADVISOR VIEW ================= -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+  <div>
+    <h2 style="margin:0 0 4px">Assignment &amp; Deadline Management</h2>
+    <div style="font-size:0.9rem;color:var(--deep)">
+      <b>{{ session.name }}</b> · 
+      {% if is_admin %}
+        <span class="tag" style="background:#b87800">Admin (Full Access)</span>
+      {% elif is_adv %}
+        <span class="tag s">Class Advisor (Sem {{ sem }})</span>
+      {% else %}
+        <span class="tag" style="background:#4a6fa5">Faculty</span>
+      {% endif %}
+      <span style="margin-left:8px;opacity:0.8">Semester {{ sem }}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" onclick="openCreateModal()" class="btn" style="background:#059669;padding:8px 16px;font-weight:700">
+      + Declare New Assignment
+    </button>
+    <a href="/academics?sem={{ sem }}" class="btn" style="background:#20639b;text-decoration:none;padding:8px 14px">📊 Academics &amp; CIE</a>
+    <a href="/staff" class="btn" style="background:#5c1a20;text-decoration:none;padding:8px 14px">← Dashboard</a>
+  </div>
+</div>
+
+<!-- Subject Filter Pills -->
+<div class="card" style="padding:14px 18px;margin-bottom:18px">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <span style="font-weight:800;color:var(--deep);font-size:0.92rem;margin-right:4px">Filter by Subject:</span>
+    <a href="?sem={{ sem }}&subject=all" 
+       class="btn" 
+       style="text-decoration:none;padding:4px 14px;border-radius:20px;font-size:0.85rem;font-weight:700;background:{{ 'var(--brand)' if sel_sub == 'all' else '#fff' }};color:{{ '#fff' if sel_sub == 'all' else 'var(--deep)' }};border:1px solid {{ 'var(--brand)' if sel_sub == 'all' else 'var(--line)' }}">
+      All Subjects
+    </a>
+    {% for s in allowed_subjects %}
+    <a href="?sem={{ sem }}&subject={{ s }}" 
+       class="btn" 
+       style="text-decoration:none;padding:4px 14px;border-radius:20px;font-size:0.85rem;font-weight:700;background:{{ 'var(--brand)' if s == sel_sub else '#fff' }};color:{{ '#fff' if s == sel_sub else 'var(--deep)' }};border:1px solid {{ 'var(--brand)' if s == sel_sub else 'var(--line)' }}">
+      {{ s }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Main Split Layout: Left = Declared Assignments, Right = Selected Assignment Submissions -->
+<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:20px;align-items:start">
+  
+  <!-- LEFT: DECLARED ASSIGNMENTS -->
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;font-size:1.15rem;color:var(--deep)">Declared Assignments ({{ asgs|length }})</h3>
+      <small style="color:#777">Sem {{ sem }}</small>
+    </div>
+
+    {% for a in asgs %}
+    {% set is_active = selected_asg and selected_asg.id == a.id %}
+    <div class="card" style="margin-bottom:12px;padding:14px;border-left:4px solid {{ 'var(--brand)' if is_active else '#cbd5e1' }};box-shadow:{{ '0 4px 12px rgba(214,69,80,0.12)' if is_active else 'none' }}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div>
+          <span class="tag" style="background:#5c1a20;color:#fff;font-size:0.75rem;padding:2px 7px;font-weight:700">{{ a.subject }}</span>
+          <h4 style="margin:6px 0 3px;font-size:1.05rem;color:var(--deep)">{{ a.title }}</h4>
+          <div style="font-size:0.82rem;color:#666">
+            📅 Last Date: <b style="color:#b91c1c">{{ a.due_date }}</b>
+          </div>
+          {% if a.description %}
+          <div style="font-size:0.8rem;color:#777;margin-top:4px">{{ a.description }}</div>
+          {% endif %}
+        </div>
+        <div style="text-align:right">
+          <span class="tag {{ 's' if a.submitted_count == a.total_students else 'p' }}" style="font-size:0.75rem">
+            {{ a.submitted_count }} / {{ a.total_students }} Submitted
+          </span>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9">
+        <a href="?sem={{ sem }}&subject={{ sel_sub }}&asg_id={{ a.id }}" 
+           class="btn" 
+           style="padding:4px 12px;font-size:0.82rem;font-weight:700;text-decoration:none;background:{{ 'var(--brand)' if is_active else '#f1f5f9' }};color:{{ '#fff' if is_active else 'var(--deep)' }}">
+          {{ '✓ Viewing Submissions' if is_active else '👉 Track Submissions' }}
+        </a>
+
+        <div style="display:flex;gap:6px">
+          <button type="button" 
+                  onclick="openEditModal({{ a.id }}, '{{ a.title|escape }}', '{{ a.due_date }}', '{{ a.description|escape }}')"
+                  style="background:#f1f5f9;color:var(--deep);border:1px solid #cbd5e1;padding:3px 8px;font-size:0.78rem;border-radius:4px">
+            ✏️ Edit
+          </button>
+          <form method="post" action="/assignments/delete/{{ a.id }}" style="margin:0" onsubmit="return confirm('Delete this assignment and all associated student submissions?');">
+            <button type="submit" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:3px 8px;font-size:0.78rem;border-radius:4px">
+              🗑️
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="padding:24px;text-align:center;color:#888">
+      <p style="margin:0 0 10px">No assignments declared for this subject/semester.</p>
+      <button type="button" onclick="openCreateModal()" class="btn" style="background:#059669;padding:6px 14px">
+        + Declare First Assignment
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RIGHT: SELECTED ASSIGNMENT SUBMISSION TRACKER -->
+  <div>
+    {% if selected_asg %}
+    <div class="card overflow" style="padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f1f5f9">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="tag" style="background:#5c1a20;color:#fff;font-weight:700">{{ selected_asg.subject }}</span>
+            <h3 style="margin:0;font-size:1.2rem;color:var(--deep)">{{ selected_asg.title }}</h3>
+          </div>
+          <div style="font-size:0.85rem;color:#666;margin-top:4px">
+            Declared Last Date: <b style="color:#b91c1c">{{ selected_asg.due_date }}</b>
+            {% if selected_asg.description %} · <span style="color:#555">{{ selected_asg.description }}</span>{% endif %}
+          </div>
+        </div>
+
+        <form method="post" action="/assignments/bulk-mark-ontime/{{ selected_asg.id }}" style="margin:0" onsubmit="return confirm('Mark all remaining pending students as Submitted on Time (0 days delay)?');">
+          <button type="submit" class="btn" style="background:#059669;color:#fff;font-size:0.82rem;padding:6px 12px;font-weight:700">
+            ⚡ Mark All On Time (0 Days Late)
+          </button>
+        </form>
+      </div>
+
+      <div style="font-size:0.85rem;color:#666;margin-bottom:10px">
+        💡 <b>Automatic Delay Calculation:</b> Whenever a student's submission date is selected, the system calculates <code>Days Late = Submission Date - Due Date</code>. It immediately updates the ML performance forecast!
+      </div>
+
+      <table>
+        <thead>
+          <tr style="background:#fff9f9">
+            <th style="width:50px">Roll</th>
+            <th style="min-width:140px">Student Name</th>
+            <th style="min-width:100px">Status</th>
+            <th style="min-width:130px">Submission Date</th>
+            <th style="min-width:110px">Delay</th>
+            <th style="width:70px;text-align:center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for st in students_subs %}
+          <tr id="row-{{ st.student_id }}">
+            <td><b>{{ st.roll }}</b></td>
+            <td>
+              <div style="font-weight:700;color:var(--deep)">{{ st.name }}</div>
+              <small style="color:#888">{{ st.usn or '' }}</small>
+            </td>
+            <td>
+              <select id="status-{{ st.student_id }}" 
+                      style="padding:4px 6px;border-radius:4px;font-size:0.85rem;font-weight:600;border:1px solid #cbd5e1"
+                      onchange="onStatusChange({{ st.student_id }})">
+                <option value="submitted" {{ 'selected' if st.status == 'submitted' }}>Submitted</option>
+                <option value="pending" {{ 'selected' if st.status == 'pending' }}>Pending</option>
+              </select>
+            </td>
+            <td>
+              <input type="date" 
+                     id="date-{{ st.student_id }}" 
+                     value="{{ st.submitted_date or selected_asg.due_date }}"
+                     style="padding:4px 6px;border-radius:4px;font-size:0.85rem;font-weight:600;border:1px solid #cbd5e1;width:130px"
+                     onchange="previewDelay({{ st.student_id }}, '{{ selected_asg.due_date }}')">
+            </td>
+            <td id="delay-cell-{{ st.student_id }}">
+              {% if st.status == 'pending' %}
+                <span class="tag" style="background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:700">⏳ Pending</span>
+              {% elif (st.days_late or 0) > 0 %}
+                <span class="tag r" style="font-size:0.78rem;font-weight:700">{{ st.days_late }} day(s) late</span>
+              {% else %}
+                <span class="tag s" style="font-size:0.78rem;font-weight:700">✓ On time</span>
+              {% endif %}
+            </td>
+            <td style="text-align:center">
+              <button type="button" 
+                      onclick="saveSubmission({{ selected_asg.id }}, {{ st.student_id }})" 
+                      class="btn" 
+                      id="btn-save-{{ st.student_id }}"
+                      style="padding:4px 10px;font-size:0.8rem;background:var(--brand);color:#fff">
+                Save
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card" style="padding:30px;text-align:center;color:#888">
+      <h3>Select an assignment on the left to track submissions</h3>
+      <p>Or declare a new assignment to publish its deadline to the Parent Portal.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- MODAL: DECLARE NEW ASSIGNMENT -->
+<div id="create-modal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;width:100%;max-width:500px;box-shadow:0 12px 36px rgba(0,0,0,0.2);overflow:hidden">
+    <div style="background:var(--deep);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:1.15rem">📝 Declare Assignment &amp; Deadline</h3>
+      <button type="button" onclick="closeCreateModal()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer">&times;</button>
+    </div>
+    <form method="post" action="/assignments/create" style="padding:20px">
+      <input type="hidden" name="sem" value="{{ sem }}">
+      
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Subject:</label>
+        <select name="subject" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600">
+          {% for s in allowed_subjects %}
+          <option value="{{ s }}" {{ 'selected' if s == sel_sub }}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Assignment Title / Topic:</label>
+        <input type="text" name="title" required placeholder="e.g., Assignment 1: Socket Programming" style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600">
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Last Date of Submission (Deadline):</label>
+        <input type="date" name="due_date" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600">
+        <small style="color:#777">This deadline will immediately appear on the Parent Portal for this subject.</small>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Description / Instructions (Optional):</label>
+        <textarea name="description" rows="3" placeholder="Submission guidelines, chapter reference, or problem statements..." style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" onclick="closeCreateModal()" style="background:#e2e8f0;color:#333;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Cancel</button>
+        <button type="submit" style="background:#059669;color:#fff;border:none;padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer">Publish to Parent Portal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: EDIT ASSIGNMENT -->
+<div id="edit-modal" class="modal-backdrop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;align-items:center;justify-content:center">
+  <div style="background:#fff;border-radius:12px;width:100%;max-width:500px;box-shadow:0 12px 36px rgba(0,0,0,0.2);overflow:hidden">
+    <div style="background:var(--deep);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:1.15rem">✏️ Edit Assignment Details</h3>
+      <button type="button" onclick="closeEditModal()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer">&times;</button>
+    </div>
+    <form id="edit-form" method="post" action="" style="padding:20px">
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Assignment Title:</label>
+        <input type="text" id="edit-title" name="title" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600">
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Last Date of Submission (Deadline):</label>
+        <input type="date" id="edit-due" name="due_date" required style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1;font-weight:600">
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-weight:700;color:var(--deep);margin-bottom:4px">Description / Instructions:</label>
+        <textarea id="edit-desc" name="description" rows="3" style="width:100%;padding:8px;border-radius:6px;border:1px solid #cbd5e1"></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" onclick="closeEditModal()" style="background:#e2e8f0;color:#333;border:none;padding:8px 14px;border-radius:6px;cursor:pointer">Cancel</button>
+        <button type="submit" style="background:var(--brand);color:#fff;border:none;padding:8px 18px;border-radius:6px;font-weight:700;cursor:pointer">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openCreateModal() {
+  const m = document.getElementById('create-modal');
+  m.style.display = 'flex';
+}
+function closeCreateModal() {
+  document.getElementById('create-modal').style.display = 'none';
+}
+
+function openEditModal(id, title, due, desc) {
+  document.getElementById('edit-form').action = '/assignments/edit/' + id;
+  document.getElementById('edit-title').value = title;
+  document.getElementById('edit-due').value = due;
+  document.getElementById('edit-desc').value = desc || '';
+  document.getElementById('edit-modal').style.display = 'flex';
+}
+function closeEditModal() {
+  document.getElementById('edit-modal').style.display = 'none';
+}
+
+function onStatusChange(sid) {
+  const st = document.getElementById('status-' + sid).value;
+  const dt = document.getElementById('date-' + sid);
+  if (st === 'pending') {
+    dt.disabled = true;
+    dt.style.opacity = '0.5';
+    document.getElementById('delay-cell-' + sid).innerHTML = '<span class="tag" style="background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:700">⏳ Pending</span>';
+  } else {
+    dt.disabled = false;
+    dt.style.opacity = '1';
+  }
+}
+
+function previewDelay(sid, dueStr) {
+  const subStr = document.getElementById('date-' + sid).value;
+  if (!subStr || !dueStr) return;
+  const d1 = new Date(dueStr);
+  const d2 = new Date(subStr);
+  const diffTime = d2 - d1;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const cell = document.getElementById('delay-cell-' + sid);
+  if (diffDays > 0) {
+    cell.innerHTML = '<span class="tag r" style="font-size:0.78rem;font-weight:700">' + diffDays + ' day(s) late</span>';
+  } else {
+    cell.innerHTML = '<span class="tag s" style="font-size:0.78rem;font-weight:700">✓ On time</span>';
+  }
+}
+
+function saveSubmission(asgId, sid) {
+  const status = document.getElementById('status-' + sid).value;
+  const date = document.getElementById('date-' + sid).value;
+  const btn = document.getElementById('btn-save-' + sid);
+  btn.textContent = 'Saving...';
+  btn.disabled = true;
+
+  fetch('/api/assignments/record', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      assignment_id: asgId,
+      student_id: sid,
+      status: status,
+      submitted_date: date
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    btn.textContent = '✓ Saved';
+    btn.style.background = '#059669';
+    setTimeout(() => {
+      btn.textContent = 'Save';
+      btn.style.background = 'var(--brand)';
+      btn.disabled = false;
+    }, 1500);
+
+    const cell = document.getElementById('delay-cell-' + sid);
+    if (res.status === 'pending') {
+      cell.innerHTML = '<span class="tag" style="background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:700">⏳ Pending</span>';
+    } else if (res.days_late > 0) {
+      cell.innerHTML = '<span class="tag r" style="font-size:0.78rem;font-weight:700">' + res.days_late + ' day(s) late</span>';
+    } else {
+      cell.innerHTML = '<span class="tag s" style="font-size:0.78rem;font-weight:700">✓ On time</span>';
+    }
+  })
+  .catch(err => {
+    btn.textContent = 'Error';
+    btn.disabled = false;
+  });
+}
+</script>
+
+{% endif %}
+{% endblock %}

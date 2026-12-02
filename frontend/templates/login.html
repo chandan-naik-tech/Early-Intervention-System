@@ -1,15 +1,201 @@
 {% extends "base.html" %}{% block body %}
-<div id="splash"><div class="rings"><i></i><i></i><i></i></div><div class="sp-logo">EIS</div><div class="sp-t">AI-Driven Early Intervention System</div><div class="sp-bar"><b></b></div></div>
-<div class="authcard" id="s1"><div class="logo">EIS</div><h2>Welcome</h2><p class="sub">Smart Parent Portal for educational institutions.</p><button onclick="show(2)" style="width:100%">Login</button></div>
-<div class="authcard" id="s2" hidden><h2>Login as</h2><p class="sub">Choose how you want to sign in.</p><div class="roles">
-<button onclick="pick('parent')">👪<br>Parent</button><button onclick="pick('advisor')">🎓<br>Class advisor</button><button onclick="pick('faculty')">📚<br>Faculty</button><button onclick="pick('admin')">🛡️<br>Admin</button></div>
-<p><a href="#" onclick="show(1);return false">Back</a></p></div>
-<form method="post" class="authcard" id="s3" hidden><input type="hidden" name="role" id="role" value="{{ role }}"><h2>Login as <span id="rt"></span></h2>
-<label>Email<br><input id="em" name="email" type="email" required></label><br><label>Password<br><input id="pw" name="password" type="password" required></label><br><button style="width:100%;margin-top:8px">Log in</button>
-<p class="sub" style="font-size:.85rem;margin-top:10px"><a href="#" id="demo">Fill demo login</a> · <a href="#" onclick="show(2);return false">Change role</a></p></form>
-<script>const R={parent:['Parent','parent1@demo.com','aarav@101'],advisor:['Class advisor','nair@demo.com','nair@fac1'],faculty:['Faculty','pillai@demo.com','pillai@fac9'],admin:['Admin','admin@demo.com','admin123']},$=i=>document.getElementById(i);
-const show=n=>[1,2,3].forEach(i=>$('s'+i).hidden=i!=n);
-function pick(r){$('role').value=r;$('rt').textContent=R[r][0];$('demo').onclick=()=>{$('em').value=R[r][1];$('pw').value=R[r][2];return false};show(3)}
-const sp=$('splash'),done=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700);sessionStorage.setItem('splash',1)};
-if(sessionStorage.getItem('splash'))sp.remove();else setTimeout(done,2900);
-{% if role %}pick('{{ role }}'){% else %}show(1){% endif %}</script>{% endblock %}
+<div style="text-align:center;margin-bottom:14px" class="no-print">
+  <span style="font-size:0.82rem;font-weight:700;color:var(--deep)">🌐 {{ T('Language') }}: </span>
+  <div style="display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+    {% for code, name in languages.items() %}
+    <a href="/set-lang/{{ code }}" class="btn" style="padding:2px 8px;font-size:0.75rem;text-decoration:none;background:{{ 'var(--brand)' if cur_lang == code else '#e2e8f0' }};color:{{ '#fff' if cur_lang == code else '#333' }};font-weight:700;border-radius:4px">{{ name }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="splash"><div class="rings"><i></i><i></i><i></i></div><div class="sp-logo">EIS</div><div class="sp-t">{{ TITLE }}</div><div class="sp-bar"><b></b></div></div>
+
+<!-- STEP 1: CHOOSE ENGINEERING DEPARTMENT -->
+<div class="authcard wide" id="s1">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+    <div class="logo">EIS</div>
+    <div>
+      <h2 style="margin:0">{{ T('Select Department') }}</h2>
+      <p class="sub" style="margin:0">{{ T('Engineering College Portal · Choose your department') }}</p>
+    </div>
+  </div>
+  {% set dept_icons = {'CSE':'💻','EC':'📡','ME':'⚙️','CV':'🏗️','ROBOTICS':'🤖','EE':'⚡'} %}
+  <div class="dept-grid">
+    {% for d in DEPARTMENTS %}
+    <button type="button" class="dept-btn" onclick="pickDept('{{ d.code }}')">
+      <span class="di">{{ dept_icons.get(d.code, '🏛️') }}</span>
+      <span>
+        <b>{{ d.code }}</b>
+        <small>{{ d.name }}{% if d.branches %} · {{ d.branches|length }} Branches{% endif %}</small>
+      </span>
+    </button>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- STEP 2: CHOOSE BRANCH (ONLY FOR CSE) -->
+<div class="authcard wide" id="s2" hidden>
+  <span class="scope-pill" id="b-scope">💻 CSE · Computer Science &amp; Engineering</span>
+  <h2>{{ T('Select Branch') }}</h2>
+  <p class="sub">{{ T('Choose your branch in CSE to open the login portal.') }}</p>
+  <div class="dept-grid" style="grid-template-columns:1fr">
+    <button type="button" class="dept-btn" onclick="pickBranch('AIML/DS')">
+      <span class="di">🤖</span>
+      <span><b>AIML/DS</b><small>Artificial Intelligence, Machine Learning &amp; Data Science</small></span>
+    </button>
+    <button type="button" class="dept-btn" onclick="pickBranch('CS')">
+      <span class="di">💻</span>
+      <span><b>CS</b><small>Computer Science &amp; Engineering</small></span>
+    </button>
+    <button type="button" class="dept-btn" onclick="pickBranch('IS')">
+      <span class="di">🌐</span>
+      <span><b>IS</b><small>Information Science &amp; Engineering</small></span>
+    </button>
+  </div>
+  <p style="margin-bottom:0"><a href="#" onclick="show(1);return false">← {{ T('Change Department') }}</a></p>
+</div>
+
+<!-- STEP 3: LOGIN PORTAL — CHOOSE ROLE -->
+<div class="authcard wide" id="s3" hidden>
+  <span class="scope-pill" id="r-scope">🏛️ CSE · AIML/DS</span>
+  <h2>{{ T('Login as') }}</h2>
+  <p class="sub">{{ T('Choose how you want to sign in.') }}</p>
+  <div class="roles" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+    <button type="button" onclick="pickRole('parent')">👪<br>{{ T('Parent') }}</button>
+    <button type="button" onclick="pickRole('student')">🧑‍🎓<br>{{ T('Student') }}</button>
+    <button type="button" onclick="pickRole('advisor')">🎓<br>{{ T('Class advisor') }}</button>
+    <button type="button" onclick="pickRole('faculty')">📚<br>{{ T('Faculty') }}</button>
+    <button type="button" onclick="pickRole('admin')">🛡️<br>{{ T('Admin') }}</button>
+  </div>
+  <p style="margin-top:14px;margin-bottom:0">
+    <a href="#" id="role-back-link" onclick="goBackFromRole();return false">← {{ T('Back') }}</a>
+  </p>
+</div>
+
+<!-- STEP 4: SIGN IN FORM -->
+<form method="post" class="authcard" id="s4" hidden>
+  <input type="hidden" name="role" id="role" value="{{ role }}">
+  <input type="hidden" name="dept" id="f-dept" value="{{ sel_dept }}">
+  <input type="hidden" name="branch" id="f-branch" value="{{ sel_branch }}">
+
+  <span class="scope-pill" id="form-scope">🏛️ CSE · AIML/DS</span>
+  <h2>{{ T('Login as') }} <span id="rt"></span></h2>
+  <p class="sub" id="adm-note" hidden style="font-size:0.85rem;margin-top:4px">
+    {{ T('After entering your admin credentials, choose the department to open.') }}
+  </p>
+
+  <label><span id="em-lbl">{{ T('Email') }}</span><br><input id="em" name="email" type="email" required></label><br>
+  <label>{{ T('Password') }}<br><input id="pw" name="password" type="password" required></label><br>
+  <button style="width:100%;margin-top:8px">{{ T('Log in') }}</button>
+  <p class="sub" style="font-size:.85rem;margin-top:10px">
+    <span id="demo-wrap"><a href="#" id="demo">{{ T('Fill demo login') }}</a> · </span>
+    <a href="#" onclick="show(3);return false">{{ T('Change role') }}</a> ·
+    <a href="#" onclick="show(1);return false">{{ T('Change department') }}</a>
+  </p>
+</form>
+
+<script>
+const BRANCHES = {{ DEPT_BRANCHES|tojson }};
+const DEMO = {{ demo_creds|tojson }};
+const R = {
+  parent: {{ T('Parent')|tojson }},
+  student: {{ T('Student')|tojson }},
+  advisor: {{ T('Class advisor')|tojson }},
+  faculty: {{ T('Faculty')|tojson }},
+  admin: {{ T('Admin')|tojson }}
+};
+const $ = i => document.getElementById(i);
+let curDept = {{ (sel_dept or '')|tojson }};
+let curBranch = {{ (sel_branch or '')|tojson }};
+let curRole = {{ (role or '')|tojson }};
+
+const show = n => [1, 2, 3, 4].forEach(i => $('s' + i).hidden = i != n);
+
+function scopeText(d, b) {
+  return b ? `🏛️ ${d} · ${b}` : `🏛️ ${d}`;
+}
+
+function pickDept(d) {
+  curDept = d;
+  if (BRANCHES[d] && BRANCHES[d].length > 0) {
+    curBranch = '';
+    show(2);
+  } else {
+    curBranch = '';
+    enterRolePortal();
+  }
+}
+
+function pickBranch(b) {
+  curBranch = b;
+  enterRolePortal();
+}
+
+function enterRolePortal() {
+  $('r-scope').textContent = scopeText(curDept, curBranch);
+  $('role-back-link').textContent = (BRANCHES[curDept] && BRANCHES[curDept].length)
+    ? '← {{ T("Change Branch") }}'
+    : '← {{ T("Change Department") }}';
+  show(3);
+}
+
+function goBackFromRole() {
+  if (BRANCHES[curDept] && BRANCHES[curDept].length) show(2);
+  else show(1);
+}
+
+function pickRole(r) {
+  curRole = r;
+  $('role').value = r;
+  $('rt').textContent = R[r] || r;
+  const isAdm = (r === 'admin');
+  const isStu = (r === 'student');
+
+  $('f-dept').value = curDept || 'CSE';
+  $('f-branch').value = curBranch || '';
+  $('form-scope').hidden = isAdm;
+  $('adm-note').hidden = !isAdm;
+  if (!isAdm) {
+    $('form-scope').textContent = scopeText($('f-dept').value, $('f-branch').value);
+  }
+
+  // Student can sign in with USN or email
+  const em = $('em');
+  if (isStu) {
+    $('em-lbl').textContent = {{ T('Email or USN')|tojson }};
+    em.type = 'text';
+    em.placeholder = 'e.g. 2AB24CD006';
+  } else {
+    $('em-lbl').textContent = {{ T('Email')|tojson }};
+    em.type = 'email';
+    em.placeholder = '';
+  }
+
+  // Only show demo fill for CSE -> AIML/DS or Admin (no demo login for empty branches/depts)
+  const allowDemo = (isAdm || ($('f-dept').value === 'CSE' && $('f-branch').value === 'AIML/DS')) && DEMO[r];
+  $('demo-wrap').hidden = !allowDemo;
+  $('demo').onclick = allowDemo ? () => {
+    $('em').value = DEMO[r][0];
+    $('pw').value = DEMO[r][1];
+    return false;
+  } : null;
+
+  show(4);
+}
+
+const sp = $('splash'), done = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 700); sessionStorage.setItem('splash', 1); };
+if (sessionStorage.getItem('splash')) sp.remove(); else setTimeout(done, 2900);
+
+{% if role and sel_dept %}
+pickRole({{ role|tojson }});
+{% elif sel_dept %}
+  {% if sel_branch or not DEPT_BRANCHES.get(sel_dept) %}
+  enterRolePortal();
+  {% else %}
+  show(2);
+  {% endif %}
+{% else %}
+show(1);
+{% endif %}
+</script>
+{% endblock %}

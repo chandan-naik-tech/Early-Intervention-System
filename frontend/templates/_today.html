@@ -1,3 +1,5 @@
-<div class="card"><h4>Today's attendance</h4>{% if tatt.marked %}<div class="stat">{{ tatt.p|length }} <small>present</small> · {{ tatt.a|length }} <small>absent</small></div>
-<b>Present:</b><div>{% for n in tatt.p %}<span class="tag s chip2">{{ n }}</span>{% endfor %}</div><b>Absent:</b><div>{% for n in tatt.a %}<span class="tag r chip2">{{ n }}</span>{% else %}<span>Nobody</span>{% endfor %}</div>
-{% else %}<p>Attendance for today has not been taken yet.</p>{% endif %}</div>
+<div class="card"><h4>{{ T("Today's attendance") }}</h4>{% if tatt.marked %}{% set tot = (tatt.p|length + tatt.a|length) or 1 %}
+<div class="duo"><div><b>{{ tatt.p|length }}</b><small>{{ T('present') }}</small></div><div class="bad"><b>{{ tatt.a|length }}</b><small>{{ T('absent') }}</small></div></div>
+<div class="bar"><i style="width:{{ (tatt.p|length / tot * 100)|round }}%"></i></div>
+<div style="margin-top:10px">{% for n in tatt.p %}<span class="tag s chip2">{{ n }}</span>{% endfor %}{% for n in tatt.a %}<span class="tag r chip2">{{ n }}</span>{% endfor %}</div><small>{{ T('Blue = present, red = absent') }}</small>
+{% else %}<p>{{ T('Attendance for today has not been taken yet.') }}</p>{% endif %}</div>

@@ -1,0 +1,742 @@
+{% extends "base.html" %}{% block body %}
+
+{% if is_parent %}
+<!-- ================= PARENT ACADEMICS VIEW ================= -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+  <div>
+    <h2 style="margin:0 0 4px">{{ T('Academics Report') }} · <span style="color:var(--brand)">{{ s.name }}</span></h2>
+    <p class="muted" style="margin:0">{{ T('USN') }}: <b>{{ s.usn or '-' }}</b> · {{ T('Roll') }}: <b>{{ s.roll }}</b> · {{ T('Semester') }} <b>{{ sem }}</b> · {{ s.class }}</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center" class="no-print">
+    <a href="{{ '/student' if session.role == 'student' else '/parent' }}" class="btn" style="background:#5c1a20;text-decoration:none;padding:8px 14px">← {{ T('Back to Dashboard') }}</a>
+    <button type="button" onclick="window.print()" style="padding:8px 16px">🖨️ {{ T('Print Report') }}</button>
+  </div>
+</div>
+
+<div class="grid4" style="margin-bottom:20px">
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('ATTENDANCE') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:{{ 'var(--red)' if overall_att < 75 else 'var(--green)' }}">
+      {{ overall_att }}%
+    </div>
+    <small style="color:#777">{{ T('Min required: 75%') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('1ST INTERNAL AVG') if '1ST INTERNAL AVG' in tr_bundle else T('AVG CIE (THEORY)') }}</small>
+    <div style="font-size:2rem;font-weight:800;color:var(--deep)">
+      {{ ia1_avg if ia1_avg is not none else '-' }} <small style="font-size:0.95rem;opacity:0.7">/ 25</small>
+    </div>
+    <small style="color:#777">{{ T('Continuous evaluation') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('LAB EXAMS') }}</small>
+    <div style="margin-top:6px">
+      <span class="tag" style="background:#6c757d;font-size:0.9rem;padding:4px 12px;font-weight:600">{{ T('Not yet taken') }}</span>
+    </div>
+    <small style="color:#777">{{ T('Held at end of semester (100 Marks)') }}</small>
+  </div>
+
+  <div class="card" style="padding:16px">
+    <small style="display:block;color:var(--deep);font-weight:700">{{ T('SEM EXAM RESULT') }}</small>
+    <div style="margin-top:6px">
+      <span class="tag" style="background:#6c757d;font-size:0.9rem;padding:4px 12px;font-weight:600">{{ T('Not yet completed') }}</span>
+    </div>
+    <small style="color:#777">{{ T('Held in January') }}</small>
+  </div>
+</div>
+
+<!-- SECTION 1: THEORY COURSES -->
+<div class="card overflow" style="margin-bottom:22px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div>
+      <h3 style="margin:0;font-size:1.25rem;color:var(--deep)">📖 {{ T('Theory Courses · Continuous Internal Evaluation') }}</h3>
+      <p style="margin:2px 0 0;font-size:0.88rem;color:#666">{{ T('Evaluated out of 25 marks per internal · Semester final exams held in January') }}</p>
+    </div>
+    <span class="tag s" style="font-size:0.85rem;padding:4px 12px">{{ T('Theory Courses') if 'Theory Courses' in tr_bundle else 'Theory' }}: {{ theory_courses|length }}</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr style="background:#fff9f9">
+        <th style="min-width:160px">{{ T('Subject') }}</th>
+        <th style="min-width:140px">{{ T('Faculty') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('1st Internal') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('2nd Internal') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('Assignment') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('Avg CIE') }}</th>
+        <th style="text-align:center;min-width:120px">{{ T('Attendance') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('Att. %') }}</th>
+        <th style="text-align:center;min-width:140px">{{ T('Sem Exam Result') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sub in theory_courses %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:{{ sub.color }};flex-shrink:0"></span>
+            <b>{{ sub.subject }}</b>
+          </div>
+        </td>
+        <td style="color:#555">{{ sub.faculty }}</td>
+        <td style="text-align:center">
+          {% if sub.ia1 is not none %}
+            <b style="font-size:1.05rem;color:var(--deep)">{{ sub.ia1 }}</b><small style="opacity:0.6">/25</small>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if sub.ia2 is not none %}
+            <b style="font-size:1.05rem;color:var(--deep)">{{ sub.ia2 }}</b><small style="opacity:0.6">/25</small>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if sub.assignment is not none %}
+            <b style="font-size:1.05rem;color:var(--deep)">{{ sub.assignment }}</b><small style="opacity:0.6">/25</small>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if sub.avg_score is not none %}
+            <span class="tag s" style="font-weight:700;font-size:0.85rem">
+              {{ sub.avg_score }}<small style="opacity:0.7">/25</small>
+            </span>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          <b>{{ sub.attended }}</b> <small style="opacity:0.6">/ {{ sub.total_classes }}</small>
+        </td>
+        <td style="text-align:center">
+          {% if sub.att_pct is not none %}
+            <span class="tag {{ 'r' if sub.att_pct < 75 else 's' }}" style="font-weight:700">
+              {{ sub.att_pct }}%
+            </span>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if sub.sem_exam and sub.sem_exam != 'Not yet completed' %}
+            <b style="font-size:1.05rem;color:var(--deep)">{{ sub.sem_exam }}</b>
+          {% else %}
+            <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:3px 10px;font-weight:600">{{ T('Not yet completed') }}</span>
+            <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held in January') }}</small>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;padding:20px;color:#888">No theory courses found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 2: LABORATORY PRACTICAL COURSES -->
+<div class="card overflow" style="border-left:5px solid #20639b">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div>
+      <h3 style="margin:0;font-size:1.25rem;color:var(--deep)">🔬 {{ T('Laboratory Practical Courses') }}</h3>
+      <p style="margin:2px 0 0;font-size:0.88rem;color:#666">{{ T('Held of 100 marks at end of semester (No theory internals)') }}</p>
+    </div>
+    <span class="tag" style="background:#20639b;font-size:0.85rem;padding:4px 12px">Labs: {{ lab_courses|length }}</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr style="background:#f4f8fc">
+        <th style="min-width:160px">{{ T('Subject') }}</th>
+        <th style="min-width:140px">{{ T('Faculty') }}</th>
+        <th style="text-align:center;min-width:150px">{{ T('Internal Lab Exam') }} (100)</th>
+        <th style="text-align:center;min-width:150px">{{ T('External Lab Exam') }} (100)</th>
+        <th style="text-align:center;min-width:120px">{{ T('Lab Attendance') }}</th>
+        <th style="text-align:center;min-width:100px">{{ T('Att. %') }}</th>
+        <th style="text-align:center;min-width:140px">{{ T('Exam Note') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lab in lab_courses %}
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:{{ lab.color }};flex-shrink:0"></span>
+            <b>{{ lab.subject }}</b>
+          </div>
+        </td>
+        <td style="color:#555">{{ lab.faculty }}</td>
+        <td style="text-align:center">
+          {% if lab.internal_lab_exam is not none %}
+            <b style="font-size:1.1rem;color:var(--deep)">{{ lab.internal_lab_exam }}</b><small style="opacity:0.6">/100</small>
+          {% else %}
+            <span class="tag" style="background:#6c757d;font-size:0.8rem;padding:3px 10px;font-weight:600">{{ T('Not yet taken') }}</span>
+            <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held at end of semester (100 Marks)') }}</small>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          {% if lab.external_lab_exam is not none %}
+            <b style="font-size:1.1rem;color:var(--deep)">{{ lab.external_lab_exam }}</b><small style="opacity:0.6">/100</small>
+          {% else %}
+            <span class="tag" style="background:#6c757d;font-size:0.8rem;padding:3px 10px;font-weight:600">{{ T('Not yet taken') }}</span>
+            <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held at end of semester (100 Marks)') }}</small>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          <b>{{ lab.attended }}</b> <small style="opacity:0.6">/ {{ lab.total_classes }}</small>
+        </td>
+        <td style="text-align:center">
+          {% if lab.att_pct is not none %}
+            <span class="tag {{ 'r' if lab.att_pct < 75 else 's' }}" style="font-weight:700">
+              {{ lab.att_pct }}%
+            </span>
+          {% else %}
+            <span style="color:#aaa">-</span>
+          {% endif %}
+        </td>
+        <td style="text-align:center">
+          <span class="tag p" style="font-size:0.78rem">{{ T('Held at end of semester (100 Marks)') }}</span>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;padding:20px;color:#888">No laboratory practical courses found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="margin-top:20px;background:#fffdfa;border-left:5px solid var(--gold)">
+  <h4 style="margin:0 0 6px;color:var(--deep)">💡 Evaluation &amp; Examination Structure</h4>
+  <p style="margin:0;font-size:0.9rem;color:#666">
+    • <b>Theory Courses</b>: Evaluated via continuous internals (1st Internal, 2nd Internal, Assignment out of 25 marks). Final theory semester exams are <b>held in January</b>.<br>
+    • <b>Laboratory Courses</b>: Have no theory internals. Practical evaluation consists of an <b>Internal Lab Exam</b> (100 marks) and an <b>External Lab Exam</b> (100 marks), both <b>held at the end of the semester</b>.<br>
+    • Minimum <b>75% attendance</b> is mandatory across both theory classes and practical lab sessions.
+  </p>
+</div>
+
+{% else %}
+<!-- ================= STAFF / FACULTY / ADVISOR / ADMIN VIEW ================= -->
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+  <div>
+    <h2 style="margin:0 0 4px">Academics &amp; Continuous Evaluation</h2>
+    <div style="font-size:0.9rem;color:var(--deep)">
+      <b>{{ session.name }}</b> · 
+      {% if is_admin %}
+        <span class="tag" style="background:#b87800">Admin (Full Access)</span>
+      {% elif is_adv %}
+        <span class="tag s">Class Advisor (Sem {{ sem }})</span>
+      {% else %}
+        <span class="tag" style="background:#4a6fa5">Faculty ({{ my_subject }})</span>
+      {% endif %}
+      <span style="margin-left:8px;opacity:0.8">Semester {{ sem }}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <a href="/assignments?sem={{ sem }}{{ '&subject=' ~ sel_sub if sel_sub and sel_sub != 'all' }}" class="btn" style="background:#20639b;text-decoration:none;padding:8px 14px">📝 Declare &amp; Track Deadlines</a>
+    <a href="/staff" class="btn" style="background:#5c1a20;text-decoration:none;padding:8px 14px">← Staff Dashboard</a>
+    <a href="/attendance?sem={{ sem }}{{ '&subject=' ~ sel_sub if sel_sub and sel_sub != 'all' }}" class="btn" style="background:var(--brand);text-decoration:none;padding:8px 14px">📋 Take Attendance</a>
+  </div>
+</div>
+
+<!-- Subject Filter Pills (Grouped into Theory and Labs) -->
+<div class="card" style="padding:14px 18px;margin-bottom:18px">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <!-- Theory subjects row -->
+    {% if allowed_theory %}
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-weight:800;color:var(--deep);font-size:0.92rem;min-width:120px">📖 Theory (25m):</span>
+      {% for s in allowed_theory %}
+      <a href="?sem={{ sem }}&subject={{ s }}" 
+         class="btn" 
+         style="text-decoration:none;padding:5px 14px;border-radius:20px;font-size:0.88rem;font-weight:700;background:{{ 'var(--brand)' if s == sel_sub else '#fff' }};color:{{ '#fff' if s == sel_sub else 'var(--deep)' }};border:1px solid {{ 'var(--brand)' if s == sel_sub else 'var(--line)' }}">
+        {{ s }}{% if s == my_subject and not is_admin %} ★{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Lab subjects row -->
+    {% if allowed_labs %}
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-weight:800;color:#20639b;font-size:0.92rem;min-width:120px">🔬 Practical Labs:</span>
+      {% for s in allowed_labs %}
+      <a href="?sem={{ sem }}&subject={{ s }}" 
+         class="btn" 
+         style="text-decoration:none;padding:5px 14px;border-radius:20px;font-size:0.88rem;font-weight:700;background:{{ '#20639b' if s == sel_sub else '#fff' }};color:{{ '#fff' if s == sel_sub else '#20639b' }};border:1px solid {{ '#20639b' if s == sel_sub else '#b8d0e8' }}">
+        {{ s }}{% if s == my_subject and not is_admin %} ★{% endif %}
+      </a>
+      {% endfor %}
+
+      {% if is_adv or is_admin %}
+      <a href="?sem={{ sem }}&subject=all" 
+         class="btn" 
+         style="text-decoration:none;padding:5px 14px;border-radius:20px;font-size:0.88rem;font-weight:700;margin-left:auto;background:{{ 'var(--deep)' if sel_sub == 'all' else '#fff' }};color:{{ '#fff' if sel_sub == 'all' else 'var(--deep)' }};border:1px solid var(--line)">
+        📊 Consolidated Matrix
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if sel_sub != 'all' %}
+
+  {% if sel_is_lab %}
+  <!-- ================= LAB SUBJECT VIEW ================= -->
+  <div class="grid4" style="margin-bottom:18px">
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:#20639b;font-weight:700">{{ T('Course Type') if 'Course Type' in tr_bundle else 'COURSE TYPE' }}</small>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--deep)">{{ T('Practical Labs') }}</div>
+      <small style="color:#777">{{ T('Held of 100 marks at end of semester (No theory internals)') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:#20639b;font-weight:700">{{ T('Internal Lab Exam') }}</small>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--deep)">100 {{ T('Marks') }}</div>
+      <small style="color:#777">{{ T('Held at end of semester (100 Marks)') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:#20639b;font-weight:700">{{ T('External Lab Exam') }}</small>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--deep)">100 {{ T('Marks') }}</div>
+      <small style="color:#777">{{ T('Held at end of semester (100 Marks)') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:#20639b;font-weight:700">{{ T('Lab Attendance') }}</small>
+      <div style="font-size:1.4rem;font-weight:800;color:{{ 'var(--red)' if sub_stats.avg_att != '-' and sub_stats.avg_att < 75 else 'var(--green)' }}">
+        {{ sub_stats.avg_att }}{{ '%' if sub_stats.avg_att != '-' }}
+      </div>
+      <small style="color:#777">{{ T('Avg attendance') }}</small>
+    </div>
+  </div>
+
+  <div class="card overflow" style="border-left:5px solid #20639b">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h3 style="margin:0;font-size:1.2rem;color:var(--deep)">
+          🔬 {{ T('Laboratory Practical Courses') }} · <span style="color:#20639b">{{ sel_sub }}</span>
+        </h3>
+        <small style="color:#666">{{ T('Semester') }} {{ sem }} · {{ T('Held of 100 marks at end of semester (No theory internals)') }}</small>
+      </div>
+      <span style="font-size:0.88rem;color:#666">{{ T('Total students') }}: <b>{{ rows|length }}</b></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr style="background:#f4f8fc">
+          <th style="min-width:160px">{{ T('Student') }}</th>
+          <th style="min-width:120px">{{ T('USN') }}</th>
+          <th style="text-align:center;min-width:70px">{{ T('Roll') }}</th>
+          <th style="text-align:center;min-width:150px">{{ T('Internal Lab Exam') }} (100)</th>
+          <th style="text-align:center;min-width:150px">{{ T('External Lab Exam') }} (100)</th>
+          <th style="text-align:center;min-width:120px">{{ T('Lab Attendance') }}</th>
+          <th style="text-align:center;min-width:90px">{{ T('Att. %') }}</th>
+          <th style="text-align:center;min-width:140px">{{ T('Schedule') if 'Schedule' in tr_bundle else 'Schedule' }}</th>
+          <th style="text-align:center;min-width:120px">{{ T('Actions') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><b>{{ r.student.name }}</b></td>
+          <td>
+            <code style="font-size:0.85rem;background:#fdf2f2;padding:2px 6px;border-radius:4px;color:var(--deep);border:1px solid #f0d4d4">
+              {{ r.student.usn or '-' }}
+            </code>
+          </td>
+          <td style="text-align:center">{{ r.student.roll }}</td>
+          <td style="text-align:center">
+            {% if r.internal_lab_exam is not none %}
+              <b style="font-size:1.1rem;color:var(--deep)">{{ r.internal_lab_exam }}</b><small style="opacity:0.6">/100</small>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:2px 8px">Not yet taken</span>
+              <small style="display:block;font-size:0.7rem;color:#777">End of sem</small>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.external_lab_exam is not none %}
+              <b style="font-size:1.1rem;color:var(--deep)">{{ r.external_lab_exam }}</b><small style="opacity:0.6">/100</small>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:2px 8px">Not yet taken</span>
+              <small style="display:block;font-size:0.7rem;color:#777">End of sem</small>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            <b>{{ r.attended }}</b> <small style="opacity:0.6">/ {{ r.total_classes }}</small>
+          </td>
+          <td style="text-align:center">
+            {% if r.att_pct is not none %}
+              <span class="tag {{ 'r' if r.att_pct < 75 else 's' }}" style="font-weight:700">
+                {{ r.att_pct }}%
+              </span>
+            {% else %}
+              <span style="color:#aaa">-</span>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            <span class="tag p" style="font-size:0.75rem">End of semester</span>
+          </td>
+          <td style="text-align:center">
+            {% if r.can_edit %}
+            <button type="button" 
+                    class="btn-edit" 
+                    onclick="openLabMarksModal({{ r.student.id }}, '{{ r.student.name }}', '{{ r.student.usn or '' }}', '{{ sel_sub }}', '{{ r.internal_lab_exam if r.internal_lab_exam is not none else '' }}', '{{ r.external_lab_exam if r.external_lab_exam is not none else '' }}')"
+                    style="padding:4px 10px;font-size:0.82rem;background:#20639b">
+              ✏️ Edit Lab Marks
+            </button>
+            {% else %}
+            <span style="font-size:0.75rem;color:#999">View Only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;padding:24px;color:#888">No students enrolled.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <!-- ================= THEORY SUBJECT VIEW ================= -->
+  {% if sub_stats %}
+  <div class="grid4" style="margin-bottom:18px">
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">1ST INTERNAL AVG</small>
+      <div style="font-size:1.8rem;font-weight:800;color:var(--deep)">{{ sub_stats.avg_ia1 }} <small style="font-size:0.9rem;opacity:0.7">/ 25</small></div>
+      <small style="color:#777">Subject: {{ sel_sub }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">2ND INTERNAL AVG</small>
+      <div style="font-size:1.8rem;font-weight:800;color:var(--deep)">{{ sub_stats.avg_ia2 }} <small style="font-size:0.9rem;opacity:0.7">/ 25</small></div>
+      <small style="color:#777">Subject: {{ sel_sub }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">ASSIGNMENT AVG</small>
+      <div style="font-size:1.8rem;font-weight:800;color:var(--deep)">{{ sub_stats.avg_asg }} <small style="font-size:0.9rem;opacity:0.7">/ 25</small></div>
+      <small style="color:#777">Subject: {{ sel_sub }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">ATTENDANCE RATE</small>
+      <div style="font-size:1.8rem;font-weight:800;color:{{ 'var(--red)' if sub_stats.avg_att != '-' and sub_stats.avg_att < 75 else 'var(--green)' }}">
+        {{ sub_stats.avg_att }}{{ '%' if sub_stats.avg_att != '-' }}
+      </div>
+      <small style="color:#777">Attendance average</small>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card overflow">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h3 style="margin:0;font-size:1.2rem;color:var(--deep)">
+          📖 Student Theory Performance · <span style="color:var(--brand)">{{ sel_sub }}</span>
+        </h3>
+        <small style="color:#666">Semester {{ sem }} · Continuous Evaluation (max 25 marks) &amp; Semester Exam Status</small>
+      </div>
+      <span style="font-size:0.88rem;color:#666">Students enrolled: <b>{{ rows|length }}</b></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr style="background:#fff9f9">
+          <th style="min-width:160px">Student</th>
+          <th style="min-width:120px">USN</th>
+          <th style="text-align:center;min-width:70px">Roll</th>
+          <th style="text-align:center;min-width:100px">1st Internal</th>
+          <th style="text-align:center;min-width:100px">2nd Internal</th>
+          <th style="text-align:center;min-width:105px">Assignment</th>
+          <th style="text-align:center;min-width:90px">Avg CIE</th>
+          <th style="text-align:center;min-width:120px">Attendance</th>
+          <th style="text-align:center;min-width:90px">Att. %</th>
+          <th style="text-align:center;min-width:140px">Sem Exam Result</th>
+          <th style="text-align:center;min-width:110px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><b>{{ r.student.name }}</b></td>
+          <td>
+            <code style="font-size:0.85rem;background:#fdf2f2;padding:2px 6px;border-radius:4px;color:var(--deep);border:1px solid #f0d4d4">
+              {{ r.student.usn or '-' }}
+            </code>
+          </td>
+          <td style="text-align:center">{{ r.student.roll }}</td>
+          <td style="text-align:center">
+            {% if r.ia1 is not none %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ r.ia1 }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.ia2 is not none %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ r.ia2 }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.assignment is not none %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ r.assignment }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.avg_score is not none %}
+              <span class="tag s" style="font-weight:700">
+                {{ r.avg_score }}<small style="opacity:0.7">/25</small>
+              </span>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            <b>{{ r.attended }}</b> <small style="opacity:0.6">/ {{ r.total_classes }}</small>
+          </td>
+          <td style="text-align:center">
+            {% if r.att_pct is not none %}
+              <span class="tag {{ 'r' if r.att_pct < 75 else 's' }}" style="font-weight:700">
+                {{ r.att_pct }}%
+              </span>
+            {% else %}
+              <span style="color:#aaa">-</span>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.sem_exam and r.sem_exam != 'Not yet completed' %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ r.sem_exam }}</b>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:2px 8px">Not yet completed</span>
+              <small style="display:block;font-size:0.7rem;color:#777;margin-top:2px">Held in January</small>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if r.can_edit %}
+            <button type="button" 
+                    class="btn-edit" 
+                    onclick="openTheoryMarksModal({{ r.student.id }}, '{{ r.student.name }}', '{{ r.student.usn or '' }}', '{{ sel_sub }}', '{{ r.ia1 if r.ia1 is not none else '' }}', '{{ r.ia2 if r.ia2 is not none else '' }}', '{{ r.assignment if r.assignment is not none else '' }}')"
+                    style="padding:4px 10px;font-size:0.82rem">
+              ✏️ Edit Marks
+            </button>
+            {% else %}
+            <span style="font-size:0.75rem;color:#999">View Only</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="11" style="text-align:center;padding:24px;color:#888">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+{% else %}
+<!-- All Subjects Overview Matrix (Advisor / Admin) -->
+<div class="card overflow">
+  <div style="margin-bottom:14px">
+    <h3 style="margin:0;font-size:1.25rem;color:var(--deep)">📊 Class Consolidated Academics Matrix</h3>
+    <small style="color:#666">Full view across all subjects for Semester {{ sem }} (Theory: /25 · Labs: 100m held at end of semester)</small>
+  </div>
+
+  <table>
+    <thead>
+      <tr style="background:#fff9f9">
+        <th style="min-width:160px">Student</th>
+        <th style="min-width:110px">USN</th>
+        <th>Roll</th>
+        {% for sub in all_subjects %}
+        {% set is_l = 'lab' in sub|lower %}
+        <th style="text-align:center;min-width:130px;border-left:1px solid var(--line);background:{{ '#f4f8fc' if is_l else '#fff9f9' }}">
+          <div style="font-weight:800;color:{{ '#20639b' if is_l else 'var(--deep)' }}">{{ sub }}</div>
+          <small style="font-size:0.75rem;opacity:0.7">{{ 'Lab (100m)' if is_l else 'IA1 | IA2 (/25)' }}</small>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><b>{{ r.student.name }}</b></td>
+        <td>
+          <code style="font-size:0.82rem;background:#fdf2f2;padding:2px 5px;border-radius:4px;color:var(--deep)">
+            {{ r.student.usn or '-' }}
+          </code>
+        </td>
+        <td>{{ r.student.roll }}</td>
+        {% for a in r.academics %}
+        <td style="text-align:center;border-left:1px solid var(--line);font-size:0.88rem">
+          {% if a.is_lab %}
+            <span style="font-size:0.8rem;color:#666">Lab: <b>{{ a.lab_status }}</b></span><br>
+            <span class="tag {{ 'r' if a.att_pct and a.att_pct < 75 else 's' }}" style="font-size:0.72rem;padding:1px 6px">
+              Att: {{ a.att_pct }}%
+            </span>
+          {% else %}
+            <span style="font-weight:700">{{ a.ia1 if a.ia1 is not none else '-' }}</span> /
+            <span style="font-weight:700">{{ a.ia2 if a.ia2 is not none else '-' }}</span> /
+            <span style="font-weight:700">{{ a.assignment if a.assignment is not none else '-' }}</span>
+            <br>
+            <span class="tag {{ 'r' if a.att_pct and a.att_pct < 75 else 's' }}" style="font-size:0.72rem;padding:1px 6px">
+              {{ a.att_pct }}%
+            </span>
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% else %}
+      <tr><td colspan="{{ 3 + all_subjects|length }}" style="text-align:center;padding:24px;color:#888">No students found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Theory Marks Modal Dialog -->
+<div id="theory-marks-modal" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h3 id="theory-modal-title" style="margin:0;font-size:1.2rem;color:var(--deep)">✏️ Enter / Edit Theory Marks</h3>
+        <small id="theory-modal-sub" style="color:#666"></small>
+      </div>
+      <button type="button" class="modal-close" onclick="closeTheoryModal()">&times;</button>
+    </div>
+    <form method="post" action="/academics/save-marks">
+      <input type="hidden" name="sem" value="{{ sem }}">
+      <input type="hidden" id="theory-modal-sid" name="student_id">
+      <input type="hidden" id="theory-modal-subj-hidden" name="subject">
+
+      <div class="modal-body" style="display:grid;gap:14px">
+        <div style="background:#fff5f5;border:1px solid #f0d4d4;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;color:var(--brand);font-weight:800;display:block">Theory Subject</span>
+            <b id="theory-modal-subj-display" style="font-size:1.15rem;color:var(--deep)"></b>
+          </div>
+          <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;color:#777;font-weight:800;display:block">Semester</span>
+            <b>Semester {{ sem }}</b>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label style="display:block;font-weight:700;color:var(--deep)">
+            1st Internal Score (0 - 25):
+            <input type="number" id="theory-modal-ia1" name="ia1" min="0" max="25" placeholder="0 - 25" style="width:100%;font-weight:600">
+            <small style="color:#888;font-weight:400">Max marks: 25</small>
+          </label>
+
+          <label style="display:block;font-weight:700;color:var(--deep)">
+            2nd Internal Score (0 - 25):
+            <input type="number" id="theory-modal-ia2" name="ia2" min="0" max="25" placeholder="0 - 25" style="width:100%;font-weight:600">
+            <small style="color:#888;font-weight:400">Max marks: 25</small>
+          </label>
+        </div>
+
+        <div>
+          <label style="display:block;font-weight:700;color:var(--deep)">
+            Assignment Score (0 - 25):
+            <input type="number" id="theory-modal-asg" name="assignment" min="0" max="25" placeholder="0 - 25" style="width:100%;font-weight:600">
+            <small style="color:#888;font-weight:400">Max marks: 25</small>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeTheoryModal()">Cancel</button>
+        <button type="submit" class="ok" style="font-weight:700;padding:8px 20px">💾 Save Theory Marks</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Lab Marks Modal Dialog -->
+<div id="lab-marks-modal" class="modal-overlay" hidden>
+  <div class="modal-box" style="border-top:4px solid #20639b">
+    <div class="modal-header">
+      <div>
+        <h3 id="lab-modal-title" style="margin:0;font-size:1.2rem;color:#20639b">🔬 Enter / Edit Practical Lab Marks</h3>
+        <small id="lab-modal-sub" style="color:#666"></small>
+      </div>
+      <button type="button" class="modal-close" onclick="closeLabModal()">&times;</button>
+    </div>
+    <form method="post" action="/academics/save-marks">
+      <input type="hidden" name="sem" value="{{ sem }}">
+      <input type="hidden" id="lab-modal-sid" name="student_id">
+      <input type="hidden" id="lab-modal-subj-hidden" name="subject">
+
+      <div class="modal-body" style="display:grid;gap:14px">
+        <div style="background:#f4f8fc;border:1px solid #b8d0e8;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;color:#20639b;font-weight:800;display:block">Practical Lab Course</span>
+            <b id="lab-modal-subj-display" style="font-size:1.15rem;color:var(--deep)"></b>
+          </div>
+          <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;color:#777;font-weight:800;display:block">Evaluation</span>
+            <b>100 Marks Each</b>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label style="display:block;font-weight:700;color:var(--deep)">
+            Internal Lab Exam Score:
+            <input type="number" id="lab-modal-int" name="internal_lab_exam" min="0" max="100" placeholder="0 - 100" style="width:100%;font-weight:600">
+            <small style="color:#888;font-weight:400">Max marks: 100 (leave blank if not yet taken)</small>
+          </label>
+
+          <label style="display:block;font-weight:700;color:var(--deep)">
+            External Lab Exam Score:
+            <input type="number" id="lab-modal-ext" name="external_lab_exam" min="0" max="100" placeholder="0 - 100" style="width:100%;font-weight:600">
+            <small style="color:#888;font-weight:400">Max marks: 100 (leave blank if not yet taken)</small>
+          </label>
+        </div>
+
+        <div style="background:#fffdfa;border:1px solid #f0e0c0;border-radius:6px;padding:8px 12px;font-size:0.85rem;color:#7a6020">
+          ℹ️ Practical exams are held at the end of the semester. Leave blank if exams are pending.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeLabModal()">Cancel</button>
+        <button type="submit" class="btn" style="background:#20639b;color:#fff;font-weight:700;padding:8px 20px">💾 Save Lab Marks</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openTheoryMarksModal(id, name, usn, subj, ia1, ia2, asg) {
+  document.getElementById('theory-modal-sid').value = id;
+  document.getElementById('theory-modal-subj-hidden').value = subj;
+  document.getElementById('theory-modal-subj-display').textContent = subj;
+  document.getElementById('theory-modal-title').textContent = 'Edit Theory Marks · ' + name;
+  document.getElementById('theory-modal-sub').textContent = 'USN: ' + (usn || 'N/A');
+  document.getElementById('theory-modal-ia1').value = ia1 !== '' ? ia1 : '';
+  document.getElementById('theory-modal-ia2').value = ia2 !== '' ? ia2 : '';
+  document.getElementById('theory-modal-asg').value = asg !== '' ? asg : '';
+  document.getElementById('theory-marks-modal').hidden = false;
+}
+function closeTheoryModal() {
+  document.getElementById('theory-marks-modal').hidden = true;
+}
+
+function openLabMarksModal(id, name, usn, subj, intLab, extLab) {
+  document.getElementById('lab-modal-sid').value = id;
+  document.getElementById('lab-modal-subj-hidden').value = subj;
+  document.getElementById('lab-modal-subj-display').textContent = subj;
+  document.getElementById('lab-modal-title').textContent = 'Edit Lab Marks · ' + name;
+  document.getElementById('lab-modal-sub').textContent = 'USN: ' + (usn || 'N/A');
+  document.getElementById('lab-modal-int').value = intLab !== '' ? intLab : '';
+  document.getElementById('lab-modal-ext').value = extLab !== '' ? extLab : '';
+  document.getElementById('lab-marks-modal').hidden = false;
+}
+function closeLabModal() {
+  document.getElementById('lab-marks-modal').hidden = true;
+}
+
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeTheoryModal();
+    closeLabModal();
+  }
+});
+</script>
+{% endif %}
+
+{% endblock %}

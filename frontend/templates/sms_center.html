@@ -1,0 +1,263 @@
+{% extends "base.html" %}{% block body %}
+<div class="hero2" style="grid-template-columns:1fr;margin-bottom:18px">
+  <div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <h2 style="margin:0">📲 SMS &amp; WhatsApp Alerts · Semester {{ sem }}</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="tag {{ 'p' if mode == 'simulate' else 's' }}" style="padding:6px 12px;font-size:0.85rem">
+          SMS: {{ 'SIMULATED (logged locally)' if mode == 'simulate' else 'LIVE via ' ~ mode }}
+        </span>
+        <span class="tag {{ 'p' if wmode == 'simulate' else 's' }}" style="padding:6px 12px;font-size:0.85rem">
+          WhatsApp: {{ 'SIMULATED (logged locally)' if wmode == 'simulate' else ('LIVE via WhatsApp Web / Direct' if wmode == 'wa.me' else 'LIVE via ' ~ wmode) }}
+        </span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:6px">
+      Alert parents of at-risk students instantly via SMS or WhatsApp. Review the auto-generated messages, customize if needed, and send.
+    </p>
+  </div>
+</div>
+
+<!-- Send Alerts Form -->
+<form method="post" action="/sms/send" class="card overflow">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+    <h3 style="margin:0">🚨 Students &amp; Messages for Parents</h3>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <label style="font-weight:700;display:inline-flex;align-items:center;gap:6px">
+        Channel:
+        <select name="channel" style="padding:6px 10px;font-weight:600">
+          <option value="sms">📱 SMS</option>
+          <option value="whatsapp">💬 WhatsApp</option>
+        </select>
+      </label>
+      <label style="cursor:pointer;font-size:0.9rem;display:inline-flex;align-items:center;gap:6px">
+        <input type="checkbox" name="translate" value="1">
+        🌐 Translate into parent's language (AI)
+      </label>
+      <label style="cursor:pointer;font-size:0.9rem;display:inline-flex;align-items:center;gap:6px" title="Check this to bypass any cooldown and send immediately">
+        <input type="checkbox" name="force" value="1" checked>
+        ⚡ Allow sending even if alerted recently
+      </label>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;text-align:center">
+          <input type="checkbox" id="check-all" title="Select / deselect all" onclick="toggleAll(this)">
+        </th>
+        <th style="width:160px">Student</th>
+        <th style="width:180px">Risk Factors</th>
+        <th style="width:180px">Parent Phone</th>
+        <th style="width:130px">Last Alert</th>
+        <th>Message to Send (Editable)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr style="{{ 'background:#fff8f8;' if r.a.risk else '' }}">
+        <td style="text-align:center">
+          <input type="checkbox" name="sid" value="{{ r.s.id }}" class="sid-box" {{ 'checked' if r.a.risk }}>
+        </td>
+        <td>
+          <b>{{ r.s.name }}</b><br>
+          <span class="tag {{ 'r' if r.a.risk else 's' }}" style="margin-top:3px">
+            {{ '🚨 At risk' if r.a.risk else '✅ On track' }}
+          </span>
+        </td>
+        <td style="font-size:0.85rem">
+          {{ r.a.why|join(', ') or 'Attendance & marks on track' }}
+        </td>
+        <td>
+          {% for x in r.ps %}
+            <div style="margin-bottom:4px">
+              <code style="font-size:0.88rem;background:#f5f5f5;padding:1px 5px;border-radius:3px">{{ x.p.phone or '—' }}</code>
+              <span class="tag {{ 's' if x.ok else 'r' }}" style="padding:1px 6px;font-size:0.75rem">
+                {{ 'valid' if x.ok else 'no phone' }}
+              </span>
+              {% if x.ok and x.p.phone %}
+              <br>
+              <a href="/sms/wa/{{ r.s.id }}/{{ x.p.id }}" target="_blank" class="tag s" style="text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:3px;padding:3px 8px;font-size:0.75rem;background:#25D366;color:#fff;font-weight:600;border-radius:4px" title="Click to log and open WhatsApp Web directly">
+                💬 Open WhatsApp
+              </a>
+              {% endif %}
+            </div>
+          {% else %}
+            <span class="tag r" style="font-size:0.75rem">No parent login</span>
+          {% endfor %}
+        </td>
+        <td style="font-size:0.82rem;color:#666">
+          {{ r.last or 'Never' }}
+        </td>
+        <td>
+          <textarea name="text_{{ r.s.id }}" rows="2" style="width:100%;font-size:0.88rem;padding:6px;border-radius:6px;resize:vertical">{{ r.text }}</textarea>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" style="text-align:center;padding:18px;color:#888">
+          No students registered in Semester {{ sem }} yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div style="font-size:0.85rem;color:#666">
+      💡 Checked students will receive the alert. At-risk students are pre-checked automatically.
+    </div>
+    {% if can_send %}
+    <button type="submit" class="ok" style="padding:10px 22px;font-size:0.95rem;font-weight:700">
+      📲 Send Alerts to Selected Parents
+    </button>
+    {% else %}
+    <span class="flash" style="margin:0;padding:6px 12px;font-size:0.85rem">
+      🔒 View mode: Only this semester's class advisor or admin can send alerts.
+    </span>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Two Column Utilities: Test Message & Parent Phone Numbers -->
+<div class="grid">
+  <!-- Card 1: Test to own phone -->
+  <form class="card" method="post" action="/sms/test">
+    <h4 style="margin-top:0">🧪 Send a Test Alert First</h4>
+    <small style="color:#666;display:block;margin-bottom:10px">
+      Verify your SMS or WhatsApp delivery credentials before alerting parents.
+    </small>
+    <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:2px">Your Mobile Number</label>
+    <input name="phone" placeholder="e.g. 9876543210 or +919876543210" required style="width:100%;margin-bottom:8px">
+    <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:2px">Test Channel</label>
+    <select name="channel" style="width:100%;margin-bottom:12px">
+      <option value="sms">📱 SMS</option>
+      <option value="whatsapp">💬 WhatsApp (Twilio Sandbox)</option>
+    </select>
+    {% if can_send %}
+    <button style="background:#4a6fa5">Send Test Message</button>
+    {% else %}
+    <button disabled style="opacity:0.6;cursor:not-allowed">Advisor Only</button>
+    {% endif %}
+  </form>
+
+  <!-- Card 2: Parent phone numbers -->
+  <div class="card overflow">
+    <h4 style="margin-top:0">📞 Parent Phone Numbers</h4>
+    <small style="color:#666;display:block;margin-bottom:10px">
+      Update mobile numbers to ensure SMS and WhatsApp messages reach parents.
+    </small>
+    <table style="font-size:0.88rem">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Parent Phone Number</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          {% for x in r.ps %}
+          <tr>
+            <td><b>{{ r.s.name }}</b></td>
+            <td>
+              <form method="post" action="/sms/phone/{{ x.p.id }}" style="display:flex;gap:6px;align-items:center;margin:0">
+                <input name="phone" value="{{ x.p.phone or '' }}" placeholder="10-digit mobile" style="padding:4px 8px;font-size:0.85rem;max-width:160px" required>
+                {% if can_send %}
+                <button class="sm" style="background:#2d7f5e;padding:4px 10px">Save</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Card 3: Complete Delivery & Message Log -->
+<div class="card overflow" id="delivery-log">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+    <div>
+      <h3 style="margin:0">📋 Delivery &amp; Sent Messages Log</h3>
+      <small style="color:#666">Shows the last 50 alerts sent for Semester {{ sem }}</small>
+    </div>
+    {% if can_send and log %}
+    <form method="post" action="/sms/clear-log" style="margin:0" onsubmit="return confirm('Are you sure you want to clear all delivery logs for this semester? This cannot be undone.')">
+      <button type="submit" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;cursor:pointer;border-radius:6px;font-size:0.8rem;padding:5px 12px;font-weight:700">
+        🗑️ Clear all logs
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:140px">Date &amp; Time</th>
+        <th style="width:150px">Student</th>
+        <th style="width:120px">Phone</th>
+        <th style="width:90px">Channel</th>
+        <th>Message Sent</th>
+        <th style="width:110px">Status</th>
+        <th style="width:140px">Gateway Details</th>
+        {% if can_send %}<th style="width:70px">Action</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in log %}
+      <tr>
+        <td style="font-size:0.82rem;color:#666">{{ l.created_at }}</td>
+        <td><b>{{ l.sname }}</b></td>
+        <td><code>{{ l.phone or '-' }}</code></td>
+        <td>
+          <span class="tag {{ 's' if l.channel == 'whatsapp' else 'p' }}" style="font-size:0.75rem;padding:2px 8px">
+            {{ '💬 WhatsApp' if l.channel == 'whatsapp' else '📱 SMS' }}
+          </span>
+        </td>
+        <td style="font-size:0.85rem;max-width:320px;word-break:break-word">
+          {{ l.message }}
+        </td>
+        <td>
+          <span class="tag {{ 'r' if 'failed' in l.status|lower else 'p' if 'simulated' in l.status|lower else 's' }}" style="font-size:0.78rem">
+            {{ l.status }}
+          </span>
+        </td>
+        <td style="font-size:0.78rem;color:#666">
+          {{ l.provider or '' }} {{ l.error or l.ref or '' }}
+        </td>
+        {% if can_send %}
+        <td>
+          {% if 'failed' in l.status|lower %}
+          <form method="post" action="/sms/resend/{{ l.id }}" style="margin:0">
+            <button class="sm del" style="padding:2px 8px;font-size:0.75rem">Retry</button>
+          </form>
+          {% else %}
+          <form method="post" action="/sms/resend/{{ l.id }}" style="margin:0">
+            <button class="sm" style="background:#4a6fa5;padding:2px 8px;font-size:0.75rem">Resend</button>
+          </form>
+          {% endif %}
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" style="text-align:center;padding:24px;color:#888">
+          No SMS or WhatsApp alerts recorded for this semester yet.<br>
+          <small>Use the form above to send alerts to at-risk students.</small>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:10px;font-size:0.82rem;color:#777">
+    ℹ️ <b>Status Guide:</b> <code>sent</code> = accepted by SMS/WhatsApp gateway. <code>simulated</code> = logged locally on computer (add API keys in <code>backend/.env</code> for live delivery). <code>failed</code> = gateway returned an error or phone number was missing.
+  </div>
+</div>
+
+<script>
+function toggleAll(master) {
+  document.querySelectorAll('.sid-box').forEach(cb => cb.checked = master.checked);
+}
+</script>
+{% endblock %}

@@ -1,7 +1,741 @@
-{% extends "base.html" %}{% block body %}<h2>AI coach</h2><div class="card"><div class="chat" id="ch">{% for r,t in chat %}<div class="bub {{ r }}">{{ t }}</div>{% else %}<div class="bub ai">Hi! I'm your AI coach. Right now {{ weak }} is the weakest subject. Ask me about attendance, marks, the exam forecast or a study plan.</div>{% endfor %}</div>
-<div class="chips">{% for x in ['How is my child doing overall?', 'Which subject needs the most work?', 'Will my child pass the final exam?', 'Make a study plan for this week', 'How can attendance improve?'] %}<button type="button" onclick="ask(this.textContent)">{{ x }}</button>{% endfor %}<button type="button" onclick="clr()">Clear chat</button></div>
-<form onsubmit="ask($('q').value);$('q').value='';return false" style="margin-top:12px;display:flex;gap:8px"><input id="q" placeholder="Type your question" required style="flex:1" autocomplete="off"><button>Ask</button></form></div>
-<script>const $=i=>document.getElementById(i),ch=$('ch');ch.scrollTop=ch.scrollHeight;
-function add(r,t){const d=document.createElement('div');d.className='bub '+r;d.textContent=t;ch.appendChild(d);ch.scrollTop=ch.scrollHeight;return d}
-function ask(t){if(!t.trim())return;add('me',t);const w=add('ai','Thinking...');fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:t})}).then(r=>r.json()).then(d=>{w.textContent=d.a;ch.scrollTop=ch.scrollHeight}).catch(()=>w.textContent='Sorry, something went wrong.')}
-function clr(){fetch('/api/coach/clear',{method:'POST'}).then(()=>ch.innerHTML='')}</script>{% endblock %}
+{% extends "base.html" %}
+{% block body %}
+<h2>{{ T("AI coach") }}</h2>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="font-size:0.9rem;font-weight:700;color:var(--deep)">
+        🗣️ {{ T("Language") }}:
+      </div>
+      <div style="display:inline-flex;gap:4px;flex-wrap:wrap">
+        {% for code, name in languages.items() %}
+        <a href="/set-lang/{{ code }}" class="tag {{ 's' if cur_lang == code else 'p' }}" style="text-decoration:none;font-size:0.8rem;padding:4px 10px;font-weight:700">{{ name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="sm" onclick="clr()" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;cursor:pointer;border-radius:6px;font-weight:600">
+        {{ T("🗑️ Clear chat") }}
+      </button>
+    </div>
+  </div>
+
+  <div class="chat" id="ch">
+    {% for r,t in chat %}
+      <div class="bub {{ r }}">
+        {{ t }}
+        {% if r == 'ai' %}
+        <br>
+        <button type="button" class="voice-btn" data-text="{{ t|e }}" onclick="handleVoiceClick(this)" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:0.78rem;padding:3px 8px;border-radius:10px;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-weight:700" title="Listen aloud">
+          🔊 <span class="v-txt">{{ 'ಧ್ವನಿ ಕೇಳಿ' if cur_lang == 'Kannada' else 'आवाज़ सुनें' if cur_lang == 'Hindi' else 'వినండి' if cur_lang == 'Telugu' else 'கேளுங்கள்' if cur_lang == 'Tamil' else 'കേൾക്കുക' if cur_lang == 'Malayalam' else 'ऐका' if cur_lang == 'Marathi' else 'শুনুন' if cur_lang == 'Bengali' else 'સાંભળો' if cur_lang == 'Gujarati' else 'Listen' }}</span>
+        </button>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="bub ai">
+        {% if cur_lang == "Kannada" %}
+          ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಎಐ ಶೈಕ್ಷಣಿಕ ಸಹಾಯಕ. ಪ್ರಸ್ತುತ {{ weak }} ಅತ್ಯಂತ ಕಡಿಮೆ ಅಂಕಗಳ ವಿಷಯವಾಗಿದೆ. ಹಾಜರಾತಿ, ಅಂಕಗಳು, ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶದ ಮುನ್ಸೂಚನೆ ಅಥವಾ ಸಾಪ್ತಾಹಿಕ ಅಧ್ಯಯನ ಯೋಜನೆಯ ಕುರಿತು ನನ್ನನ್ನು ಕೇಳಬಹುದು.
+        {% elif cur_lang == "Hindi" %}
+          नमस्ते! मैं आपका एआई एकेडमिक कोच हूँ। वर्तमान में {{ weak }} सबसे कमजोर विषय है। मुझसे उपस्थिति, अंक, परीक्षा परिणाम के अनुमान या अध्ययन योजना के बारे में पूछें।
+        {% elif cur_lang == "Telugu" %}
+          నమస్కారం! నేను మీ ఏఐ విద్యా కోచ్‌ని. ప్రస్తుతం {{ weak }} అత్యల్ప మార్కులు ఉన్న సబ్జెక్ట్. నన్ను హాజరు, మార్కులు, పరీక్ష ఫలితాల అంచనా లేదా అధ్యయన ప్రణాళిక గురించి అడగండి.
+        {% elif cur_lang == "Tamil" %}
+          வணக்கம்! நான் உங்கள் ஏஐ கல்வி ஆலோசகர். தற்போது {{ weak }} குறைந்த மதிப்பெண் பெற்ற பாடமாகும். என்னிடம் வருகை, மதிப்பெண்கள், தேர்வு முடிவுக் கணிப்பு அல்லது படிப்புத் திட்டம் பற்றிக் கேளுங்கள்.
+        {% elif cur_lang == "Malayalam" %}
+          നമസ്കാരം! ഞാൻ നിങ്ങളുടെ എഐ അക്കാദമിക് കോച്ചാണ്. നിലവിൽ ഏറ്റവും കുറഞ്ഞ മാർക്കുള്ള വിഷയം {{ weak }} ആണ്. ഹാജർ, മാർക്കുകൾ, പരീക്ഷാ ഫല പ്രവചനം അല്ലെങ്കിൽ പഠന പദ്ധതിയേക്കുറിച്ച് എന്നോട് ചോദിക്കാം.
+        {% elif cur_lang == "Marathi" %}
+          नमस्ते! मी तुमचा एआय शैक्षणिक मार्गदर्शक आहे. सध्या {{ weak }} हा सर्वात कमी गुण असलेला विषय आहे. मला उपस्थिती, गुण, परीक्षा निकालाचा अंदाज किंवा अभ्यास योजनेबद्दल विचारा.
+        {% elif cur_lang == "Bengali" %}
+          নমস্কার! আমি আপনার এআই একাডেমিক কোচ। বর্তমানে {{ weak }} সবচেয়ে কম নম্বরের বিষয়। আমাকে উপস্থিতি, নম্বর, পরীক্ষার ফলাফলের পূর্বাভাস বা অধ্যয়নের পরিকল্পনা সম্পর্কে জিজ্ঞাসা করুন।
+        {% elif cur_lang == "Gujarati" %}
+          નમસ્તે! હું તમારો એઆઈ શૈક્ષણિક કોચ છું. હાલમાં {{ weak }} સૌથી ઓછા ગુણ ધરાવતો વિષય છે. મને હાજરી, ગુણ, પરીક્ષાના પરિણામની આગાહી અથવા અભ્યાસ યોજના વિશે પૂછો.
+        {% else %}
+          Hi! I'm your AI coach. Right now {{ weak }} is the weakest subject. Ask me about attendance, marks, the exam forecast or a study plan.
+        {% endif %}
+        <br>
+        <button type="button" class="voice-btn" onclick="handleVoiceClick(this)" style="background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:0.78rem;padding:3px 8px;border-radius:10px;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-weight:700" title="Listen aloud">
+          🔊 <span class="v-txt">{{ 'ಧ್ವನಿ ಕೇಳಿ' if cur_lang == 'Kannada' else 'आवाज़ सुनें' if cur_lang == 'Hindi' else 'వినండి' if cur_lang == 'Telugu' else 'கேளுங்கள்' if cur_lang == 'Tamil' else 'കേൾക്കുക' if cur_lang == 'Malayalam' else 'ऐका' if cur_lang == 'Marathi' else 'শুনুন' if cur_lang == 'Bengali' else 'સાંભળો' if cur_lang == 'Gujarati' else 'Listen' }}</span>
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="chips" style="margin-top:10px">
+    {% if cur_lang == "Kannada" %}
+      {% set chips = [
+        'ನನ್ನ ಮಗುವಿನ ಒಟ್ಟಾರೆ ಪ್ರಗತಿ ಹೇಗಿದೆ?',
+        'ಇವತ್ತು ನನ್ನ ಮಗು ತರಗತಿಗೆ ಹಾಜರಾಗಿದ್ದಾನಾ?',
+        'ಯಾವ ವಿಷಯದಲ್ಲಿ ಹೆಚ್ಚು ಪರಿಶ್ರಮ ಬೇಕು?',
+        'ಆಂತರಿಕ ಪರೀಕ್ಷೆಯ ಅಂಕಗಳು ಎಷ್ಟಿವೆ?',
+        'ಅಂತಿಮ ಪರೀಕ್ಷೆಯ ಫಲಿತಾಂಶ ಹೇಗಿರಲಿದೆ?',
+        'ಈ ವಾರದ ಅಧ್ಯಯನ ಯೋಜನೆ ನೀಡಿ',
+        'ಹಾಜರಾತಿ ಸುಧಾರಿಸುವುದು ಹೇಗೆ?'
+      ] %}
+    {% elif cur_lang == "Hindi" %}
+      {% set chips = [
+        'मेरे बच्चे का समग्र प्रदर्शन कैसा है?',
+        'क्या मेरा बच्चा आज कक्षा में उपस्थित था?',
+        'किस विषय में सबसे अधिक मेहनत चाहिए?',
+        'आंतरिक परीक्षा के अंक कितने हैं?',
+        'अंतिम परीक्षा का परिणाम कैसा रहेगा?',
+        'इस सप्ताह के लिए अध्ययन योजना बनाएं',
+        'उपस्थिति में सुधार कैसे करें?'
+      ] %}
+    {% elif cur_lang == "Telugu" %}
+      {% set chips = [
+        'నా బిడ్డ మొత్తం పురోగతి ఎలా ఉంది?',
+        'ఈరోజు నా బిడ్డ తరగతులకు హాజరయ్యారా?',
+        'ఏ సబ్జెక్టులో ఎక్కువ శ్రమ అవసరం?',
+        'అంతర్గత పరీక్షల మార్కులు ఎంత?',
+        'తుది పరీక్ష ఫలితం ఎలా ఉంటుంది?',
+        'ఈ వారం కోసం అధ్యయన ప్రణాళిక ఇవ్వండి',
+        'హాజరును ఎలా మెరుగుపరచాలి?'
+      ] %}
+    {% elif cur_lang == "Tamil" %}
+      {% set chips = [
+        'என் குழந்தையின் ஒட்டுமொத்த முன்னேற்றம் எப்படி உள்ளது?',
+        'இன்று என் குழந்தை வகுப்புகளுக்கு வந்தாரா?',
+        'எந்தப் பாடத்தில் அதிக கவனம் தேவை?',
+        'அகத்தேர்வு மதிப்பெண்கள் எவ்வளவு?',
+        'இறுதித் தேர்வு முடிவு எவ்வாறு இருக்கும்?',
+        'இந்த வாரத்திற்கான படிப்புத் திட்டம் தாருங்கள்',
+        'வருகைப்பதிவை எவ்வாறு மேம்படுத்துவது?'
+      ] %}
+    {% elif cur_lang == "Malayalam" %}
+      {% set chips = [
+        'എന്റെ കുട്ടിയുടെ മൊത്തത്തിലുള്ള പുരോഗതി എങ്ങനെയുണ്ട്?',
+        'ഇന്ന് എന്റെ കുട്ടി ക്ലാസുകളിൽ പങ്കെടുത്തോ?',
+        'ഏത് വിഷയത്തിലാണ് കൂടുതൽ ശ്രദ്ധിക്കേണ്ടത്?',
+        'ഇന്റേണൽ പരീക്ഷാ മാർക്കുകൾ എത്രയാണ്?',
+        'അന്തിമ പരീക്ഷാ ഫലം എങ്ങനെയായിരിക്കും?',
+        'ഈ ആഴ്ചത്തേക്കുള്ള പഠന പദ്ധതി തരൂ',
+        'ഹാജർ നില എങ്ങനെ മെച്ചപ്പെടുത്താം?'
+      ] %}
+    {% elif cur_lang == "Marathi" %}
+      {% set chips = [
+        'माझ्या पाल्याची एकूण प्रगती कशी आहे?',
+        'आज माझे मूल वर्गाला उपस्थित होते का?',
+        'कोणत्या विषयात जास्त अभ्यासाची गरज आहे?',
+        'अंतर्गत परीक्षेचे गुण किती आहेत?',
+        'अंतिम परीक्षेचा निकाल कसा असेल?',
+        'या आठवड्यासाठी अभ्यास योजना द्या',
+        'उपस्थिती कशी सुधारावी?'
+      ] %}
+    {% elif cur_lang == "Bengali" %}
+      {% set chips = [
+        'আমার সন্তানের সামগ্রিক অগ্রগতি কেমন?',
+        'আজ কি আমার সন্তান ক্লাসে উপস্থিত ছিল?',
+        'কোন বিষয়ে সবচেয়ে বেশি পরিশ্রম দরকার?',
+        'অভ্যন্তরীণ পরীক্ষার নম্বর কত?',
+        'চূড়ান্ত পরীক্ষার ফলাফল কেমন হবে?',
+        'এই সপ্তাহের জন্য একটি অধ্যয়নের পরিকল্পনা দিন',
+        'উপস্থিতি কীভাবে উন্নত করা যায়?'
+      ] %}
+    {% elif cur_lang == "Gujarati" %}
+      {% set chips = [
+        'મારા બાળકની એકંદર પ્રગતિ કેવી છે?',
+        'શું મારું બાળક આજે વર્ગમાં હાજર હતું?',
+        'કયા વિષયમાં વધુ મહેનતની જરૂર છે?',
+        'આંતરિક પરીક્ષાના ગુણ કેટલા છે?',
+        'અંતિમ પરીક્ષાનું પરિણામ કેવું રહેશે?',
+        'આ અઠવાડિયા માટે અભ્યાસ યોજના બનાવો',
+        'હાજરી કેવી રીતે સુધારવી?'
+      ] %}
+    {% else %}
+      {% set chips = [
+        'How is my child doing overall?',
+        'Was my child present for classes today?',
+        'Which subject needs the most work?',
+        'What are the internal test scores?',
+        'Will my child pass the final exam?',
+        'Make a study plan for this week',
+        'How can attendance improve?'
+      ] %}
+    {% endif %}
+
+    {% for x in chips %}
+      <button type="button" class="chip2" onclick="ask(this.textContent)" style="cursor:pointer;margin:3px 4px 3px 0">{{ x }}</button>
+    {% endfor %}
+    <button type="button" id="mic" class="chip2" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;cursor:pointer;font-weight:700;margin:3px 4px 3px 0;transition:all 0.2s">
+      🎤 {{ 'ಮಾತನಾಡಿ' if cur_lang == 'Kannada' else 'बोलिए' if cur_lang == 'Hindi' else 'మాట్లాడండి' if cur_lang == 'Telugu' else 'பேசுங்கள்' if cur_lang == 'Tamil' else 'സംസാരിക്കുക' if cur_lang == 'Malayalam' else 'बोला' if cur_lang == 'Marathi' else 'বলুন' if cur_lang == 'Bengali' else 'બોલો' if cur_lang == 'Gujarati' else 'Speak' }} ({{ languages.get(cur_lang, cur_lang) }})
+    </button>
+    <label style="font-size:0.85rem;color:var(--deep);display:inline-flex;align-items:center;gap:4px;margin-left:6px;cursor:pointer">
+      <input type="checkbox" id="spk" checked> 🔊 {{ T("Read answers aloud") }}
+    </label>
+  </div>
+
+  <form onsubmit="ask($('q').value);$('q').value='';return false" style="margin-top:14px;display:flex;gap:8px">
+    <input id="q" placeholder="{{ T('Type your question') }}" required style="flex:1" autocomplete="off">
+    <button style="font-weight:700">
+      {{ T("Ask") }}
+    </button>
+  </form>
+</div>
+
+<script>
+const $ = i => document.getElementById(i), ch = $('ch');
+ch.scrollTop = ch.scrollHeight;
+
+const curLang = '{{ cur_lang }}';
+const thinkingMsg = {{ T("Thinking...")|tojson }};
+const errorMsg = curLang === 'Kannada' ? 'ಕ್ಷಮಿಸಿ, ದೋಷ ಸಂಭವಿಸಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.' 
+               : (curLang === 'Hindi' ? 'क्षमा करें, कुछ गलत हो गया। कृपया पुनः प्रयास करें।'
+               : (curLang === 'Telugu' ? 'క్షమించండి, లోపం సంభవించింది. దయచేసి మళ్లీ ప్రయత్నించండి.'
+               : (curLang === 'Tamil' ? 'மன்னிக்கவும், பிழை ஏற்பட்டது. மீண்டும் முயற்சிக்கவும்.'
+               : (curLang === 'Malayalam' ? 'ക്ഷമിക്കണം, ഒരു പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.'
+               : (curLang === 'Marathi' ? 'क्षमस्व, काहीतरी चूक झाली. कृपया पुन्हा प्रयत्न करा.'
+               : (curLang === 'Bengali' ? 'দুঃখিত, কিছু ভুল হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+               : (curLang === 'Gujarati' ? 'ક્ષમા કરશો, ભૂલ આવી છે. કૃપા કરીને ફરી પ્રયાસ કરો.'
+               : 'Sorry, something went wrong.')))))));
+
+const listenText = curLang === 'Kannada' ? 'ಧ್ವನಿ ಕೇಳಿ'
+                 : (curLang === 'Hindi' ? 'आवाज़ सुनें'
+                 : (curLang === 'Telugu' ? 'వినండి'
+                 : (curLang === 'Tamil' ? 'கேளுங்கள்'
+                 : (curLang === 'Malayalam' ? 'കേൾക്കുക'
+                 : (curLang === 'Marathi' ? 'ऐका'
+                 : (curLang === 'Bengali' ? 'শুনুন'
+                 : (curLang === 'Gujarati' ? 'સાંભળો'
+                 : 'Listen')))))));
+
+const stopText = curLang === 'Kannada' ? 'ನಿಲ್ಲಿಸಿ'
+               : (curLang === 'Hindi' ? 'रोकें'
+               : (curLang === 'Telugu' ? 'ఆపండి'
+               : (curLang === 'Tamil' ? 'நிறுத்து'
+               : (curLang === 'Malayalam' ? 'നിർത്തുക'
+               : (curLang === 'Marathi' ? 'थांबवा'
+               : (curLang === 'Bengali' ? 'থামান'
+               : (curLang === 'Gujarati' ? 'રોકો'
+               : 'Stop')))))));
+
+const loadingText = curLang === 'Kannada' ? 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...'
+                  : (curLang === 'Hindi' ? 'लोड हो रहा है...'
+                  : (curLang === 'Telugu' ? 'లోడ్ అవుతోంది...'
+                  : (curLang === 'Tamil' ? 'ஏற்றுகிறது...'
+                  : (curLang === 'Malayalam' ? 'ലോഡ് ചെയ്യുന്നു...'
+                  : (curLang === 'Marathi' ? 'लोड होत आहे...'
+                  : (curLang === 'Bengali' ? 'লোড হচ্ছে...'
+                  : (curLang === 'Gujarati' ? 'લોડ થઈ રહ્યું છે...'
+                  : 'Loading...')))))));
+
+function add(r, t) {
+  const d = document.createElement('div');
+  d.className = 'bub ' + r;
+  d.textContent = t;
+  if (r === 'ai') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'voice-btn';
+    btn.innerHTML = '🔊 <span class="v-txt">' + listenText + '</span>';
+    btn.style.cssText = 'background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:0.78rem;padding:3px 8px;border-radius:10px;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-weight:700';
+    btn.onclick = () => toggleVoice(t, btn);
+    d.appendChild(document.createElement('br'));
+    d.appendChild(btn);
+  }
+  ch.appendChild(d);
+  ch.scrollTop = ch.scrollHeight;
+  return d;
+}
+
+function ask(t) {
+  if (!t || !t.trim()) return;
+  add('me', t);
+  const w = add('ai', thinkingMsg);
+  fetch('/api/coach', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: t })
+  })
+  .then(r => r.json())
+  .then(d => {
+    w.textContent = d.a;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'voice-btn';
+    btn.innerHTML = '🔊 <span class="v-txt">' + listenText + '</span>';
+    btn.style.cssText = 'background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;font-size:0.78rem;padding:3px 8px;border-radius:10px;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;gap:4px;font-weight:700';
+    btn.onclick = () => toggleVoice(d.a, btn);
+    w.appendChild(document.createElement('br'));
+    w.appendChild(btn);
+    if ($('spk').checked) {
+      playAudio(d.a, btn);
+    }
+    ch.scrollTop = ch.scrollHeight;
+  })
+  .catch(() => {
+    w.textContent = errorMsg;
+  });
+}
+
+// ================= FOOLPROOF DUAL-ENGINE VOICE AGENT (STT + TTS) =================
+let isRecording = false;
+let mediaRecorder = null;
+let audioChunks = [];
+let mediaStream = null;
+let speechRecInstance = null;
+let liveInterimTranscript = '';
+let recordingTimerInterval = null;
+let recordingSeconds = 0;
+
+function getRecognitionLang() {
+  const langMap = {
+    'Kannada': 'kn-IN', 'Hindi': 'hi-IN', 'Telugu': 'te-IN', 'Tamil': 'ta-IN',
+    'Malayalam': 'ml-IN', 'Marathi': 'mr-IN', 'Bengali': 'bn-IN', 'Gujarati': 'gu-IN',
+    'English': 'en-IN'
+  };
+  return langMap[curLang] || 'en-IN';
+}
+
+function resetMicBtn() {
+  const mic = $('mic');
+  if (mic) {
+    mic.style.background = '#e0f2fe';
+    mic.style.color = '#0369a1';
+    mic.style.borderColor = '#bae6fd';
+    mic.innerHTML = '🎤 ' + (mic.dataset.origText || 'Speak');
+  }
+}
+
+async function toggleMic() {
+  if (isRecording) {
+    stopRecordingAndTranscribe();
+    return;
+  }
+  startRecording();
+}
+
+async function startRecording() {
+  stopAllAudio();
+  audioChunks = [];
+  liveInterimTranscript = '';
+  recordingSeconds = 0;
+
+  const mic = $('mic');
+  const qInput = $('q');
+  const origPlaceholder = qInput ? qInput.placeholder : '';
+
+  // 1. Request microphone permission
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Microphone access not supported in this browser.');
+    }
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    console.warn('Microphone access error:', err);
+    if (mic) {
+      mic.style.background = '#fee2e2';
+      mic.style.color = '#b91c1c';
+      mic.style.borderColor = '#fca5a5';
+      mic.innerHTML = '⚠️ Mic Access Denied';
+      setTimeout(() => resetMicBtn(), 4000);
+    }
+    alert('Microphone access was denied or unavailable!\nPlease click the lock (🔒) or tune icon on the left side of your browser URL bar and set Microphone to "Allow".');
+    return;
+  }
+
+  isRecording = true;
+
+  // 2. Start MediaRecorder (universal across Chrome, Edge, Firefox, Brave, Safari)
+  try {
+    let mimeType = '';
+    if (typeof MediaRecorder !== 'undefined') {
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+        mimeType = 'audio/webm;codecs=opus';
+      } else if (MediaRecorder.isTypeSupported('audio/webm')) {
+        mimeType = 'audio/webm';
+      } else if (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')) {
+        mimeType = 'audio/ogg;codecs=opus';
+      } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+        mimeType = 'audio/mp4';
+      }
+      mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          audioChunks.push(e.data);
+        }
+      };
+      mediaRecorder.start(250);
+    }
+  } catch (e) {
+    console.warn('MediaRecorder init error:', e);
+  }
+
+  // 3. Simultaneously start Web Speech API for real-time live typing display
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      speechRecInstance = new SR();
+      speechRecInstance.continuous = true;
+      speechRecInstance.interimResults = true;
+      speechRecInstance.maxAlternatives = 1;
+      speechRecInstance.lang = getRecognitionLang();
+
+      speechRecInstance.onresult = (e) => {
+        let interim = '';
+        let final = '';
+        for (let i = 0; i < e.results.length; ++i) {
+          if (e.results[i].isFinal) {
+            final += e.results[i][0].transcript;
+          } else {
+            interim += e.results[i][0].transcript;
+          }
+        }
+        liveInterimTranscript = (final + ' ' + interim).trim();
+        if (qInput && liveInterimTranscript) {
+          qInput.value = liveInterimTranscript;
+        }
+      };
+      speechRecInstance.onerror = (e) => {
+        console.warn('Web Speech recognition interim error:', e.error);
+      };
+      speechRecInstance.start();
+    } catch (e) {
+      console.warn('SpeechRecognition start failed:', e);
+    }
+  }
+
+  // 4. Update UI to Active Recording state
+  if (mic) {
+    mic.style.background = '#ef4444';
+    mic.style.color = '#fff';
+    mic.style.borderColor = '#dc2626';
+    mic.innerHTML = '🔴 00:00 Listening... (Click to Send)';
+  }
+  if (qInput) {
+    qInput.placeholder = '🎙️ Listening... Speak your question now';
+    qInput.focus();
+  }
+
+  // Timer: update seconds and auto-stop after 12 seconds
+  recordingTimerInterval = setInterval(() => {
+    recordingSeconds++;
+    const mm = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+    const ss = String(recordingSeconds % 60).padStart(2, '0');
+    if (mic && isRecording) {
+      mic.innerHTML = `🔴 ${mm}:${ss} Listening... (Click to Send)`;
+    }
+    if (recordingSeconds >= 12) {
+      stopRecordingAndTranscribe();
+    }
+  }, 1000);
+}
+
+function stopRecordingAndTranscribe() {
+  if (!isRecording) return;
+  isRecording = false;
+
+  if (recordingTimerInterval) {
+    clearInterval(recordingTimerInterval);
+    recordingTimerInterval = null;
+  }
+
+  const mic = $('mic');
+  if (mic) {
+    mic.style.background = '#fef3c7';
+    mic.style.color = '#92400e';
+    mic.style.borderColor = '#fde68a';
+    mic.innerHTML = '⏳ Transcribing voice...';
+  }
+
+  // Stop Web Speech Recognition
+  if (speechRecInstance) {
+    try { speechRecInstance.stop(); } catch (e) {}
+    speechRecInstance = null;
+  }
+
+  // Stop MediaRecorder and audio stream
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.onstop = () => {
+      finishTranscription();
+    };
+    try { mediaRecorder.stop(); } catch (e) { finishTranscription(); }
+  } else {
+    finishTranscription();
+  }
+
+  if (mediaStream) {
+    try {
+      mediaStream.getTracks().forEach(track => track.stop());
+    } catch (e) {}
+    mediaStream = null;
+  }
+}
+
+function finishTranscription() {
+  const qInput = $('q');
+  const liveText = (qInput ? qInput.value : liveInterimTranscript || '').trim();
+
+  // If Web Speech API already captured a sentence
+  if (liveText.length >= 6) {
+    resetMicBtn();
+    ask(liveText);
+    if (qInput) qInput.value = '';
+    return;
+  }
+
+  // If Web Speech was empty/short, send recorded audio chunks to backend Groq Whisper
+  if (audioChunks.length > 0) {
+    const mimeType = (mediaRecorder && mediaRecorder.mimeType) ? mediaRecorder.mimeType : 'audio/webm';
+    const audioBlob = new Blob(audioChunks, { type: mimeType });
+
+    if (audioBlob.size > 400) {
+      const formData = new FormData();
+      formData.append('audio', audioBlob, 'recording.webm');
+      formData.append('lang', curLang);
+
+      fetch('/api/transcribe', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        const text = (data.text || '').trim();
+        if (text && text.length > 1) {
+          if (qInput) qInput.value = text;
+          ask(text);
+          if (qInput) qInput.value = '';
+        } else if (liveText.length > 1) {
+          ask(liveText);
+          if (qInput) qInput.value = '';
+        } else {
+          alert('Could not hear any speech clearly. Please speak closer to your microphone and try again.');
+        }
+      })
+      .catch(err => {
+        console.warn('Transcription error:', err);
+        if (liveText.length > 1) {
+          ask(liveText);
+          if (qInput) qInput.value = '';
+        } else {
+          alert('Voice transcription error. Please try again or type your question.');
+        }
+      })
+      .finally(() => {
+        resetMicBtn();
+      });
+      return;
+    }
+  }
+
+  if (liveText.length > 1) {
+    ask(liveText);
+    if (qInput) qInput.value = '';
+  } else {
+    alert('No speech detected. Please speak into your microphone and try again.');
+  }
+  resetMicBtn();
+}
+
+// Bind mic button click
+const micBtn = $('mic');
+if (micBtn) {
+  micBtn.dataset.origText = micBtn.textContent.replace('🎤', '').trim();
+  micBtn.onclick = toggleMic;
+}
+
+// ================= CRYSTAL-CLEAR NEURAL VOICE AGENT (TTS) =================
+let globalAudio = new Audio();
+let currentSpeakingBtn = null;
+window._activeUtterance = null;
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    try { window.speechSynthesis.getVoices(); } catch (e) {}
+  };
+}
+
+function handleVoiceClick(btn) {
+  if (!btn) return;
+  let text = btn.getAttribute('data-text');
+  if (!text || !text.trim()) {
+    text = (btn.parentElement.innerText || btn.parentElement.textContent || '')
+           .replace(/[\r\n]*[🔊⏹️⏳].*$/s, '')
+           .trim();
+  }
+  toggleVoice(text, btn);
+}
+
+function resetBtn(btn) {
+  if (btn) {
+    btn.innerHTML = '🔊 <span class="v-txt">' + listenText + '</span>';
+    btn.style.background = '#f0fdf4';
+    btn.style.color = '#15803d';
+    btn.style.borderColor = '#bbf7d0';
+  }
+}
+
+function setPlayingBtn(btn) {
+  if (btn) {
+    btn.innerHTML = '⏹️ <span class="v-txt">' + stopText + '</span>';
+    btn.style.background = '#fee2e2';
+    btn.style.color = '#b91c1c';
+    btn.style.borderColor = '#fca5a5';
+  }
+}
+
+function stopAllAudio() {
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume();
+    } catch (e) {}
+  }
+  try {
+    globalAudio.pause();
+    globalAudio.currentTime = 0;
+  } catch (e) {}
+  window._activeUtterance = null;
+  if (currentSpeakingBtn) {
+    resetBtn(currentSpeakingBtn);
+    currentSpeakingBtn = null;
+  }
+}
+
+function toggleVoice(t, btn) {
+  const isSpeakingWeb = ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+  const isAudioPlaying = (!globalAudio.paused && globalAudio.currentTime > 0);
+
+  if ((isSpeakingWeb || isAudioPlaying) && currentSpeakingBtn === btn) {
+    stopAllAudio();
+    return;
+  }
+  stopAllAudio();
+  playAudio(t, btn);
+}
+
+function detectVoiceLang(text) {
+  if (/[\u0C80-\u0CFF]/.test(text)) return 'kn-IN'; // Kannada
+  if (/[\u0900-\u097F]/.test(text)) return 'hi-IN'; // Devanagari (Hindi/Marathi)
+  if (/[\u0C00-\u0C7F]/.test(text)) return 'te-IN'; // Telugu
+  if (/[\u0B80-\u0BFF]/.test(text)) return 'ta-IN'; // Tamil
+  if (/[\u0D00-\u0D7F]/.test(text)) return 'ml-IN'; // Malayalam
+  if (/[\u0980-\u09FF]/.test(text)) return 'bn-IN'; // Bengali
+  if (/[\u0A80-\u0AFF]/.test(text)) return 'gu-IN'; // Gujarati
+  if (/[a-zA-Z]/.test(text)) return 'en-IN';
+  const map = {
+    'Kannada': 'kn-IN', 'Hindi': 'hi-IN', 'Telugu': 'te-IN', 'Tamil': 'ta-IN',
+    'Malayalam': 'ml-IN', 'Marathi': 'mr-IN', 'Bengali': 'bn-IN', 'Gujarati': 'gu-IN',
+    'English': 'en-IN'
+  };
+  return map[curLang] || 'en-IN';
+}
+
+function playAudio(t, btn) {
+  if (!t || !t.trim()) return;
+
+  stopAllAudio();
+
+  const langCode = detectVoiceLang(t);
+  const clean = t.replace(/[*#_~`>•\n✅❌🚨⚠️]/g, ' ')
+                 .replace(/[()\[\]{}]/g, ' ')
+                 .replace(/\s+/g, ' ')
+                 .trim();
+
+  currentSpeakingBtn = btn;
+  if (btn) setPlayingBtn(btn);
+
+  // If text is in an Indian script (Kannada, Hindi, etc.), Windows PCs don't have
+  // local regional voices installed. Use our backend /api/tts directly for natural native voice!
+  const isRegional = /[\u0900-\u0D7F]/.test(clean) || (langCode && !langCode.startsWith('en'));
+  if (isRegional) {
+    playBackendAudio(clean, langCode.split('-')[0], btn);
+    return;
+  }
+
+  // For English: use Browser SpeechSynthesis with debounce, with backend /api/tts fallback
+  if ('speechSynthesis' in window) {
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hasEnglishVoice = voices.some(v => v.lang.toLowerCase().startsWith('en'));
+
+      if (voices.length === 0 || hasEnglishVoice) {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+
+        setTimeout(() => {
+          try {
+            window.speechSynthesis.resume();
+            const utter = new SpeechSynthesisUtterance(clean);
+            window._activeUtterance = utter;
+            utter.lang = 'en-US';
+            utter.rate = 1.0;
+            utter.pitch = 1.0;
+
+            const curVoices = window.speechSynthesis.getVoices() || [];
+            const match = curVoices.find(v => v.lang.toLowerCase().includes('en-in'))
+                       || curVoices.find(v => v.lang.toLowerCase().startsWith('en'))
+                       || curVoices[0];
+            if (match) {
+              utter.voice = match;
+              utter.lang = match.lang;
+            }
+
+            utter.onstart = () => { if (btn) setPlayingBtn(btn); };
+            utter.onend = () => {
+              resetBtn(btn);
+              window._activeUtterance = null;
+              currentSpeakingBtn = null;
+            };
+            utter.onerror = (e) => {
+              console.warn('SpeechSynthesis error:', e);
+              playBackendAudio(clean, 'en', btn);
+            };
+
+            window.speechSynthesis.speak(utter);
+          } catch (err) {
+            playBackendAudio(clean, 'en', btn);
+          }
+        }, 40);
+        return;
+      }
+    } catch (e) {
+      console.warn('SpeechSynthesis exception:', e);
+    }
+  }
+
+  playBackendAudio(clean, 'en', btn);
+}
+
+function playBackendAudio(clean, tl, btn) {
+  if (btn) {
+    btn.innerHTML = '⏳ <span class="v-txt">' + loadingText + '</span>';
+  }
+
+  try {
+    globalAudio.pause();
+    globalAudio.currentTime = 0;
+  } catch (e) {}
+
+  const shortText = clean.substring(0, 500);
+  const proxyUrl = '/api/tts?lang=' + encodeURIComponent(tl || 'en') + '&text=' + encodeURIComponent(shortText);
+
+  globalAudio.src = proxyUrl;
+  globalAudio.play()
+    .then(() => {
+      setPlayingBtn(btn);
+    })
+    .catch(err => {
+      console.warn('Backend audio play error:', err);
+      resetBtn(btn);
+      currentSpeakingBtn = null;
+    });
+
+  globalAudio.onended = () => {
+    resetBtn(btn);
+    currentSpeakingBtn = null;
+  };
+  globalAudio.onerror = () => {
+    resetBtn(btn);
+    currentSpeakingBtn = null;
+  };
+}
+
+function clr() {
+  fetch('/api/coach/clear', { method: 'POST' }).then(() => {
+    ch.innerHTML = '';
+    location.reload();
+  });
+}
+</script>
+{% endblock %}

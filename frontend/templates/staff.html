@@ -1,22 +1,112 @@
 {% extends "base.html" %}{% block body %}{% macro pick() %}<select name="student_id">{% for s in students %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>{% endmacro %}
-<div class="banner"><div><h2>Class overview</h2><p>Semester {{ sem }} portal · early-warning dashboard</p></div></div>
-<div class="tiles"><a href="/attendance">Take attendance</a><a href="/students">Students</a>{% if admin %}<a href="/users">Users &amp; logins</a>{% endif %}<a href="/leave">Leave requests ({{ pend }})</a><a href="/messages">Messages</a><a href="/report.csv">Download class report</a></div>
-<div class="grid4"><div class="card"><small>Students</small><div class="stat">{{ rows|length }}</div></div><div class="card risk"><small>At risk</small><div class="stat">{{ rows|selectattr('1.risk')|list|length }}</div></div>
-<div class="card"><small>Average attendance</small><div class="stat">{{ (rows|sum(attribute='1.att') / (rows|length or 1))|round(1) }}%</div></div><div class="card"><small>Pending leave requests</small><div class="stat">{{ pend }}</div></div></div>
-<div class="grid">{% include "_today.html" %}<div class="card"><h4>Sudden attendance drops</h4>{% for n,d in drops %}<div class="note"><b>{{ n }}</b> dropped {{ d }} points in 2 weeks</div>{% else %}<p>No sudden drops detected.</p>{% endfor %}</div></div>
-<div class="grid"><div class="card"><h4>AI class insight</h4><p id="ins">Analysing the class...</p></div>
-<div class="card"><h4>Needs attention first</h4>{% for s,a in worst %}<div class="note"><b>{{ s.name }}</b> predicted {{ a.pred }} · attendance {{ a.att }}% <button type="button" class="sm" onclick="plan({{ s.id }},this)">AI plan</button><div></div></div>{% endfor %}</div>
-<div class="card"><h4>Top performers</h4>{% for s,a in best %}<div class="note"><b>{{ s.name }}</b> predicted {{ a.pred }} · avg {{ a.avg }}</div>{% endfor %}</div></div>
-<div class="grid"><div class="card" style="grid-column:span 2"><h4>Predicted final score per student</h4><canvas id="c" height="100"></canvas></div><div class="card"><h4>What drives the prediction (model feature importance)</h4><canvas id="fi"></canvas></div></div>
-
-<div class="card overflow"><h3>Risk overview</h3><table><tr><th>Student</th><th>Attendance</th><th>Avg score</th><th>Predicted</th><th>Status</th></tr>
-{% for s,a in rows %}<tr><td>{{ s.name }}</td><td>{{ a.att }}%</td><td>{{ a.avg }}</td><td>{{ a.pred }}</td><td><span class="tag {{ 'r' if a.risk else 's' }}">{{ 'At risk' if a.risk else 'On track' }}</span> {{ a.why|join(', ') }}</td></tr>{% endfor %}</table>
-{% if adv %}<form method="post" action="/alerts"><select name="channel"><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select> <button>Alert parents of at-risk students</button></form>{% endif %}</div>
-<div class="grid"><form class="card" method="post" action="/add/attendance"><h4>Record attendance</h4>{{ pick() }}<input type="date" name="date" required><select name="present"><option value="1">Present</option><option value="0">Absent</option></select><button>Save attendance</button></form>
-<form class="card" method="post" action="/add/marks"><h4>Add marks</h4>{{ pick() }}<input name="subject" placeholder="Subject" required><input name="exam" placeholder="Exam" required><input name="score" type="number" min="0" max="100" required><button>Save marks</button></form>
-<form class="card" method="post" action="/add/submissions"><h4>Log assignment</h4>{{ pick() }}<input name="title" placeholder="Title" required><input name="days_late" type="number" placeholder="Days late (negative = early)" required><button>Save assignment</button></form>
-<form class="card" method="post" action="/add/announcements"><h4>Post announcement</h4><input name="title" placeholder="Title" required><textarea name="body" placeholder="Message" required></textarea><button>Post announcement</button></form></div>
-<div class="card"><h3>Recent messages</h3>{% for m in msgs %}<div class="msg"><b>{{ m.sender }}</b> <small>about {{ m.name }}</small><br>{{ m.body }}</div>{% else %}<p>No messages yet.</p>{% endfor %}</div>
-<div class="card overflow"><h3>Recent alerts</h3><table><tr><th>Student</th><th>Channel</th><th>Status</th><th>When</th></tr>{% for l in log %}<tr><td>{{ l.name }}</td><td>{{ l.channel }}</td><td>{{ l.status }}</td><td>{{ l.date }}</td></tr>{% else %}<tr><td colspan="4">No alerts sent yet.</td></tr>{% endfor %}</table></div>
-<script>const P={{ rows|map(attribute=1)|map(attribute='pred')|list|tojson }};new Chart(document.getElementById('c'),{type:'bar',data:{labels:{{ rows|map(attribute=0)|map(attribute='name')|list|tojson }},datasets:[{data:P,backgroundColor:P.map(v=>v<40?'#b3202a':'#f4a3a7')}]},options:{scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}});new Chart(document.getElementById('fi'),{type:'bar',data:{labels:['Attendance','Avg score','Assignment lateness'],datasets:[{data:{{ imp|tojson }},backgroundColor:'#d64550'}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}});
-fetch('/api/insight').then(r=>r.json()).then(d=>document.getElementById('ins').textContent=d.text);function plan(id,b){const d=b.nextElementSibling;d.textContent='Thinking...';fetch('/api/intervention/'+id).then(r=>r.json()).then(j=>d.innerHTML='<ul>'+j.lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>')}</script>{% endblock %}
+{% set n = rows|length %}{% set nr = rows|selectattr('1.risk')|list|length %}{% set aa = rows|sum(attribute='1.att') / (n or 1) %}{% set am = rows|sum(attribute='1.avg') / (n or 1) %}{% set okp = (n - nr) / (n or 1) * 100 %}
+{% set mood = ('ok', '📭', T('No students in this semester yet')) if n == 0 else ('ok', '🎉', T('All students on track')) if nr == 0 else ('risk', '🚨', T('Many students need attention')) if nr * 2 > n else ('mid', '🙂', T('Some students need attention')) %}
+<div class="hero3"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div><small class="muted">{{ T('Admin') if admin else T('Class advisor') if adv else T('Faculty') }} · {{ scope_text }} · {{ T('Semester') }} {{ sem }}</small><h2>{{ T('Class overview') }}</h2>
+<div class="mood {{ mood[0] }}"><span class="face">{{ mood[1] }}</span><b>{{ mood[2] }}</b></div>
+<div class="legend"><span><i style="background:#fff"></i>{{ T('Avg attendance') }} <b>{{ aa|round(1) }}%</b></span><span><i style="background:#ffd1d1"></i>{{ T('Avg CIE') }} <b>{{ am|round(1) }}/25</b></span><span><i style="background:#ffd166"></i>{{ T('On track') }} <b>{{ okp|round|int }}%</b></span></div></div>
+<svg viewBox="0 0 220 220" class="rings" role="img" aria-label="Class attendance, marks and on-track percentage"><g transform="rotate(-90 110 110)" fill="none" stroke-linecap="round" stroke-width="16">
+<circle cx="110" cy="110" r="94" stroke="#ffffff33"/><circle id="r1" class="fg" cx="110" cy="110" r="94" stroke="#fff" stroke-dasharray="590.6" stroke-dashoffset="590.6"/>
+<circle cx="110" cy="110" r="74" stroke="#ffffff33"/><circle id="r2" class="fg" cx="110" cy="110" r="74" stroke="#ffd1d1" stroke-dasharray="465" stroke-dashoffset="465"/>
+<circle cx="110" cy="110" r="54" stroke="#ffffff33"/><circle id="r3" class="fg" cx="110" cy="110" r="54" stroke="#ffd166" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></g>
+<text x="110" y="114" text-anchor="middle" class="rc">{{ nr }}</text><text x="110" y="134" text-anchor="middle" class="rs">{{ T('At risk') }}</text></svg></div>
+{% if rows %}{% set low = rows|sort(attribute='1.att')|first %}{% set slides = [('🚨' if nr else '🎉', (nr ~ ' of ' ~ n ~ ' students need attention') if nr else 'Every student is on track'), ('🏆', 'Top predicted performer: ' ~ best[0][0].name ~ ' (' ~ best[0][1].pred ~ '/100)'), ('📉', 'Lowest attendance: ' ~ low[0].name ~ ' at ' ~ low[1].att ~ '%')] + ([('🗓️', tatt.p|length ~ ' present and ' ~ tatt.a|length ~ ' absent today')] if tatt.marked else [('🗓️', 'Attendance for today is not taken yet')]) + ([('📝', pend ~ ' leave request(s) waiting')] if pend else []) %}
+<div class="story no-print"><h4>{{ T('Class story') }} · {{ T('Semester') }} {{ sem }}</h4><div class="bars" id="bars"></div><div class="sbody"><button id="prev" aria-label="Previous">‹</button><div><div class="se" id="se">✨</div><p id="st"></p></div><button id="next" aria-label="Next">›</button></div></div>{% endif %}
+<div class="tiles"><a href="/attendance">📋 {{ T('Take attendance') }}</a><a href="/students">🎓 {{ T('Students') }}</a><a href="/academics">📊 {{ T('Academics') }}</a><a href="/sms">📲 {{ T('SMS & WhatsApp') }}</a><a href="/leave">📝 {{ T('Leave requests') }} ({{ pend }})</a><a href="/messages">💬 {{ T('Messages') }}</a><a href="/report.csv">📥 {{ T('Download class report') }}</a>{% if admin %}<a href="/users">👥 {{ T('Users & logins') }}</a>{% endif %}</div>
+<div class="kpis"><div class="kpi"><span class="ico">🎓</span><small> {{ T('Students') }}</small><b class="count" data-v="{{ n }}">0</b></div><div class="kpi hot"><span class="ico">🚨</span><small> {{ T('At risk') }}</small><b class="count" data-v="{{ nr }}">0</b></div>
+<div class="kpi"><span class="ico">📊</span><small> {{ T('Avg attendance') }}</small><b class="count" data-v="{{ aa|round(1) }}" data-d="1" data-u="%">0</b></div><div class="kpi"><span class="ico">📝</span><small> {{ T('Pending leaves') }}</small><b class="count" data-v="{{ pend }}">0</b></div></div>
+<div class="tabs2"><button data-t="over" onclick="show('over')">{{ T('Overview') }}</button><button data-t="stu" onclick="show('stu')">{{ T('Students') }}</button><button data-t="ins" onclick="show('ins')">{{ T('AI insights') }}</button><button data-t="act" onclick="show('act')">{{ T('Quick actions') }}</button><button data-t="inbox" onclick="show('inbox')">{{ T('Inbox') }}</button></div>
+<section class="pane" id="p-over"><div class="grid">{% include "_today.html" %}<div class="card"><h4>{{ T('Sudden attendance drops') }}</h4>{% for nm, d in drops %}<div class="note"><span class="sos"></span><b>{{ nm }}</b> dropped {{ d }} points in 2 weeks</div>{% else %}<p>🎉 {{ T('No sudden drops detected.') if 'No sudden drops detected.' in tr_bundle else 'No sudden drops detected.' }}</p>{% endfor %}</div>
+<div class="card"><h4>{{ T('AI teaching assistant') }}</h4><small>{{ T('Ask about this class') }}</small><div class="chips" style="margin:6px 0"><button type="button" onclick="askc(this.textContent)">{{ T('Who is at risk?') }}</button><button type="button" onclick="askc(this.textContent)">{{ T('Who has the lowest attendance?') }}</button><button type="button" onclick="askc(this.textContent)">{{ T('Who are the top performers?') }}</button></div>
+<form onsubmit="askc(this.q.value);return false" style="display:flex;gap:8px"><input name="q" placeholder="{{ T('Ask about this class') }}" style="flex:1" required><button>{{ T('Ask') }}</button></form><p id="aa"></p></div>
+<div class="card"><h4>{{ T('Student groups (K-means clustering)') }}</h4><canvas id="km"></canvas></div></div></section>
+<section class="pane" id="p-stu" hidden><div class="card overflow"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h3 style="margin:0">{{ T('Risk overview') if 'Risk overview' in tr_bundle else 'Risk Overview' }}</h3>{% if adv %}<a href="/students?sem={{ sem }}" class="btn-edit" style="text-decoration:none">✏️ {{ T('Edit & Manage Students') if 'Edit & Manage Students' in tr_bundle else 'Edit & Manage Students' }}</a>{% endif %}</div><table><tr><th>{{ T('Student') }}</th><th>{{ T('USN') }}</th><th>{{ T('Attendance') }}</th><th>{{ T('Avg CIE') }} (/25)</th><th>{{ T('predicted score') }} (/100)</th><th>{{ T('Status') }}</th>{% if adv %}<th></th>{% endif %}</tr>
+{% for s, a in rows %}<tr><td><b>{{ s.name }}</b></td><td><code style="font-size:0.85rem;background:#fdf2f2;padding:2px 6px;border-radius:4px;color:var(--deep);border:1px solid #f0d4d4">{{ s.usn or '-' }}</code></td><td>{{ a.att }}%</td><td><b>{{ a.avg }}</b><small style="opacity:0.6">/25</small></td><td><b>{{ a.pred }}</b><small style="opacity:0.6">/100</small></td><td><span class="tag {{ 'r' if a.risk else 's' }}">{{ T('At risk') if a.risk else T('On track') }}</span> {{ a.why|join(', ') }}</td>{% if adv %}<td><a href="/students?sem={{ sem }}" class="btn-edit" style="text-decoration:none;padding:3px 8px;font-size:0.8rem">{{ T('Edit') if 'Edit' in tr_bundle else 'Edit' }}</a></td>{% endif %}</tr>{% endfor %}</table>
+{% if adv %}
+<div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+  <!-- Portal Alert Button (works without SMS/WhatsApp API keys) -->
+  <form method="post" action="/portal-alert" style="display:inline-flex;gap:0;align-items:center;margin:0"
+        onsubmit="return confirm('Send a portal notification to parents of all at-risk students in Sem {{ sem }}?')">
+    <button style="padding:8px 18px;background:#d64550;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:0.95rem">
+      🔔 {{ T('Send Portal Alert to At-Risk Parents') if 'Send Portal Alert to At-Risk Parents' in tr_bundle else 'Send Portal Alert to At-Risk Parents' }}
+    </button>
+  </form>
+  <!-- SMS / WhatsApp (needs provider keys in .env) -->
+  <form method="post" action="/alerts" style="display:inline-flex;gap:8px;align-items:center;margin:0">
+    <select name="channel" style="padding:7px 10px;font-weight:600">
+      <option value="sms">📱 SMS</option>
+      <option value="whatsapp">💬 WhatsApp</option>
+    </select>
+    <button style="padding:8px 14px">📤 {{ T('SMS & WhatsApp') }} Alert</button>
+  </form>
+  <a href="/sms" class="btn" style="background:#4a6fa5;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-weight:600">
+    📲 {{ T('Open SMS & WhatsApp Center') }}
+  </a>
+</div>
+{% endif %}</div>
+<div class="grid"><div class="card"><h4>{{ T('Needs attention first') }}</h4>{% for s, a in worst %}<div class="note"><span class="sos"></span><b>{{ s.name }}</b> {{ T('predicted score') }} {{ a.pred }} · {{ T('Attendance') }} {{ a.att }}% <button type="button" class="sm" onclick="plan({{ s.id }},this)">{{ T('AI plan') if 'AI plan' in tr_bundle else 'AI plan' }}</button><div></div></div>{% endfor %}</div>
+<div class="card"><h4>{{ T('Top performers') }}</h4>{% for s, a in best %}<div class="note">🏆 <b>{{ s.name }}</b> {{ T('predicted score') }} {{ a.pred }} · {{ T('Avg CIE') }} {{ a.avg }}</div>{% endfor %}</div></div></section>
+<section class="pane" id="p-ins" hidden><div class="grid"><div class="card"><h4>{{ T('AI class insight') }}</h4><p id="ins">Analysing the class...</p></div><div class="card"><h4>{{ T('What drives the prediction') }}</h4><canvas id="fi"></canvas></div></div><div class="card"><h4>{{ T('Predicted final score per student') }}</h4><canvas id="c" height="90"></canvas></div></section>
+<section class="pane" id="p-act" hidden><div class="grid"><form class="card" method="post" action="/add/attendance"><h4>{{ T('Record attendance') }}</h4>{{ pick() }}<input type="date" name="date" required><select name="present"><option value="1">{{ T('Present') }}</option><option value="0">{{ T('Absent') }}</option></select><button>{{ T('Save attendance') }}</button></form>
+<form class="card" method="post" action="/add/marks"><h4>{{ T('Add marks') }}</h4>{{ pick() }}<input name="subject" placeholder="{{ T('Subject') }}" required><input name="exam" placeholder="{{ T('Exam') }}" required><input name="score" type="number" min="0" max="100" required><button>{{ T('Save marks') if 'Save marks' in tr_bundle else 'Save marks' }}</button></form>
+<div class="card"><h4>📝 {{ T('Assignments') }}</h4><p style="font-size:0.85rem;color:#666;margin:0 0 12px">{{ T('Declared last dates and submission delay evaluation per course') }}</p><a href="/assignments" class="btn" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;padding:8px 16px;font-weight:700">{{ T('Detailed View →') }}</a></div>
+<form class="card" method="post" action="/add/announcements"><h4>{{ T('Post announcement') }}</h4><input name="title" placeholder="Title" required><textarea name="body" placeholder="Message" required></textarea><button>{{ T('Post announcement') }}</button></form></div></section>
+<section class="pane" id="p-inbox" hidden><div class="grid"><div class="card"><h4>{{ T('Recent messages') }}</h4>{% for m in msgs %}<div class="msg"><b>{{ m.sender }}</b> <small>about {{ m.name }}</small><br>{{ m.body }}</div>{% else %}<p>No messages yet.</p>{% endfor %}</div>
+<div class="card overflow">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <h4 style="margin:0">{{ T('Recent SMS & WhatsApp Alerts') }}</h4>
+    <a href="/sms" style="font-size:0.85rem;font-weight:700;color:var(--brand);text-decoration:none">📲 {{ T('Open SMS & WhatsApp Center') }} &rarr;</a>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:130px">{{ T('Student') }}</th>
+        <th style="width:90px">{{ T('Channel') }}</th>
+        <th>{{ T('Message Body') }}</th>
+        <th style="width:110px">{{ T('Status') }}</th>
+        <th style="width:120px">{{ T('Date') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in log %}
+      <tr>
+        <td><b>{{ l.name }}</b></td>
+        <td>
+          <span class="tag {{ 's' if l.channel == 'whatsapp' else 'p' }}" style="font-size:0.75rem;padding:2px 8px">
+            {{ '💬 WhatsApp' if l.channel == 'whatsapp' else '📱 SMS' }}
+          </span>
+        </td>
+        <td style="font-size:0.85rem;max-width:320px;word-break:break-word">{{ l.message }}</td>
+        <td>
+          <span class="tag {{ 'r' if 'failed' in l.status|lower else 'p' if 'simulated' in l.status|lower else 's' }}" style="font-size:0.75rem">
+            {{ l.status }}
+          </span>
+        </td>
+        <td style="font-size:0.78rem;color:#777">{{ l.date or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;padding:16px;color:#888">No alerts sent yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:10px;text-align:right">
+    <a href="/sms" class="btn" style="background:#4a6fa5;text-decoration:none;font-size:0.85rem;padding:5px 12px">{{ T('Open SMS & WhatsApp Center') }}</a>
+  </div>
+</div></div></section>
+<script>const $=i=>document.getElementById(i);
+const ring=(i,c,p)=>setTimeout(()=>$(i).style.strokeDashoffset=c*(1-Math.min(100,Math.max(0,p))/100),150);ring('r1',590.6,{{ aa|round(1) }});ring('r2',465,{{ (am * 4)|round(1) }});ring('r3',339.3,{{ okp|round(1) }});
+document.querySelectorAll('.count').forEach(e=>{const v=+e.dataset.v,d=+(e.dataset.d||0);let s=null;const f=t=>{s=s||t;const p=Math.min(1,(t-s)/1300);e.textContent=(v*(1-Math.pow(1-p,3))).toFixed(d)+(e.dataset.u||'');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+document.querySelectorAll('.kpi,.tiles a,.pane .grid>div.card').forEach(e=>{e.addEventListener('mousemove',v=>{const r=e.getBoundingClientRect(),x=(v.clientX-r.left)/r.width-.5,y=(v.clientY-r.top)/r.height-.5;e.style.transform=`perspective(700px) rotateY(${x*7}deg) rotateX(${-y*7}deg) translateY(-3px)`});e.addEventListener('mouseleave',()=>e.style.transform='')});
+{% if rows %}const S={{ slides|tojson }}.map(([e,t])=>({e,t})),bars=$('bars');let k=0,tm;bars.innerHTML=S.map(()=>'<i><b></b></i>').join('');
+function go(n){k=(n+S.length)%S.length;$('se').textContent=S[k].e;$('st').textContent=S[k].t;[...bars.children].forEach((x,i)=>{const b=x.firstChild;b.style.transition='none';b.style.width=i<k?'100%':'0'});clearTimeout(tm);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=bars.children[k].firstChild;b.style.transition='width 5s linear';b.style.width='100%'}));tm=setTimeout(()=>go(k+1),5000)}
+$('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);go(0);{% endif %}
+function show(t){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+t);document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',b.dataset.t==t))}
+function askc(q){fetch('/api/askclass',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})}).then(r=>r.json()).then(d=>$('aa').textContent=d.a)}
+fetch('/api/clusters').then(r=>r.json()).then(d=>{const cols={'Needs support':'#b3202a','Average':'#ffd166','High performers':'#28a745','Class':'#4a6fa5'};
+new Chart($('km'),{type:'scatter',data:{datasets:['Needs support','Average','High performers','Class'].filter(g=>d.pts.some(p=>p.g==g)).map(g=>({label:g,data:d.pts.filter(p=>p.g==g).map(p=>({x:p.att,y:p.avg,name:p.name})),backgroundColor:cols[g]}))},options:{scales:{x:{min:0,max:100,title:{display:true,text:'Attendance %'}},y:{min:0,max:25,title:{display:true,text:'Avg CIE'}}},plugins:{tooltip:{callbacks:{label:c=>`${c.raw.name}: ${c.raw.x}% att, ${c.raw.y} marks`}}}}})})
+fetch('/api/insight').then(r=>r.json()).then(d=>$('ins').textContent=d.text);
+{% if rows %}fetch('/api/explain/{{ rows[0][0].id }}').then(()=>new Chart($('fi'),{type:'doughnut',data:{labels:['Attendance','Marks','Lateness'],datasets:[{data:{{ imp|tojson }},backgroundColor:['#4a6fa5','#f08a8f','#b3202a']}]}}));
+{% else %}new Chart($('fi'),{type:'doughnut',data:{labels:['Attendance','Marks','Lateness'],datasets:[{data:{{ imp|tojson }},backgroundColor:['#4a6fa5','#f08a8f','#b3202a']}]}});{% endif %}
+new Chart($('c'),{type:'bar',data:{labels:{{ rows|map(attribute='0.name')|list|tojson }},datasets:[{data:{{ rows|map(attribute='1.pred')|list|tojson }},backgroundColor:{{ rows|map(attribute='1.risk')|list|tojson }}.map(r=>r?'#b3202a':'#4a6fa5')}]},options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:100}}}});
+function plan(id,btn){fetch('/api/intervention/'+id).then(r=>r.json()).then(d=>{const p=btn.nextElementSibling;p.innerHTML=d.lines.map(l=>'<small style="display:block;margin-top:4px">• '+l+'</small>').join('')})}
+show('over');</script>{% endblock %}

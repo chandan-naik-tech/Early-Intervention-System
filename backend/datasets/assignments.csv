@@ -1,0 +1,37 @@
+id,sem,subject,title,due_date,description,created_by,created_at
+1,1,CN,Assignment 1: Computer Network course completion certificate,2026-11-05,,Faculty,2026-11-23 14:03:22
+6,2,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+7,2,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+8,2,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+9,2,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+10,2,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+11,3,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+12,3,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+13,3,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+14,3,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+15,3,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+16,4,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+17,4,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+18,4,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+19,4,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+20,4,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+21,5,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+22,5,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+23,5,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+24,5,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+25,5,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+26,6,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+27,6,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+28,6,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+29,6,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+30,6,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+31,7,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+32,7,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+33,7,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+34,7,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+35,7,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22
+36,8,CN,Assignment 1: Network Layer & Addressing,2026-11-05,Analysis of IPv4 and IPv6 subnetting,Faculty,2026-11-23 14:03:22
+37,8,CV,Assignment 2: Spatial Filters & Edge Detection,2026-11-10,Implement Sobel and Prewitt operators in Python,Faculty,2026-11-23 14:03:22
+38,8,TOC,Assignment 3: Regular Expressions & DFA,2026-11-15,Conversion of NFA to equivalent DFA,Faculty,2026-11-23 14:03:22
+39,8,SE,Assignment 4: Software Requirements & Use Cases,2026-11-18,Draft SRS document and UML diagrams,Faculty,2026-11-23 14:03:22
+40,8,RM,Assignment 5: Literature Survey & Methodology,2026-11-20,Write a 2-page literature review on chosen domain,Faculty,2026-11-23 14:03:22

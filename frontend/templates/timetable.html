@@ -1,5 +1,600 @@
-{% extends "base.html" %}{% block body %}<h2>Timetable</h2>{% if not adv and session.role != 'parent' %}<div class="flash">Only the class advisor or admin can change the timetable.</div>{% endif %}
-<div class="card overflow"><table><tr><th>Day</th><th>Time</th><th>Subject</th><th>Faculty</th>{% if adv %}<th></th>{% endif %}</tr>
-{% for r in rows %}<tr><td>{{ r.day }}</td><td>{{ r.time }}</td><td>{{ r.subject }}</td><td>{{ r.faculty }}</td>{% if adv %}<td><form method="post" action="/timetable/delete/{{ r.id }}"><button class="del">Remove</button></form></td>{% endif %}</tr>{% endfor %}</table></div>
-{% if adv %}<form class="card" method="post"><h4>Add a class slot</h4><select name="day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select><input name="time" placeholder="09:00" required><input name="subject" placeholder="Subject" required>
-<select name="faculty">{% for f in fac %}<option>{{ f.name }}</option>{% endfor %}</select><button>Add slot</button></form>{% endif %}{% endblock %}
+{% extends "base.html" %}{% block body %}
+{% set days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}{% set times = rows|map(attribute='time')|unique|sort|list %}
+{% set pal = subject_colors or {
+  'Break': '#ffd166', 'Lunch': '#5b3a9d',
+  'SE': '#7c3aed', 'Software Engineering': '#7c3aed',
+  'TOC': '#b91c1c', 'Theory of Computation': '#b91c1c',
+  'CN': '#20639b', 'Computer Networks': '#20639b',
+  'CN Lab': '#1e40af', 'CN-Lab': '#1e40af', 'Computer Networks Lab': '#1e40af',
+  'EVS': '#059669', 'Environmental Studies': '#059669', 'Environmental Science': '#059669',
+  'RM': '#c2410c', 'Research Methodology': '#c2410c',
+  'CV': '#0891b2', 'Computer Vision': '#0891b2',
+  'DV lab': '#be185d', 'DV Lab': '#be185d', 'Data Visualization Lab': '#be185d',
+  'OS': '#4a6fa5', 'Operating Systems': '#4a6fa5',
+  'DBMS': '#b87800', 'Database Management Systems': '#b87800',
+  'Maths': '#d64550', 'Mathematics': '#d64550',
+  'Physics': '#8c1d2b',
+  'AI': '#6f42c1', 'AI / ML': '#6f42c1', 'AIML': '#6f42c1', 'ML': '#6f42c1', 'Machine Learning': '#6f42c1', 'Artificial Intelligence': '#6f42c1',
+  'WT': '#059669', 'Web Tech': '#059669', 'Web Technologies': '#059669',
+  'Python': '#2563eb', 'Java': '#ea580c', 'DSA': '#0284c7', 'Data Structures': '#0284c7',
+  'Chemistry': '#2d7f5e', 'Biology': '#1b7a82'
+} %}
+{% set ns = namespace(n=0) %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+  <h2 style="margin:0">Timetable · {{ scope_text }} · Semester {{ sem }}</h2>
+  {% if adv %}
+  <div class="tt-header-actions">
+    <button type="button" class="btn-tt-act" style="background:#4a6fa5" onclick="openWholeTimetableModal()">
+      ✏️ Edit Whole Timetable
+    </button>
+    <button type="button" class="btn-tt-act" style="background:#2d7f5e" onclick="openTimeEditModal()">
+      ⏰ Change Timing
+    </button>
+    <button type="button" class="btn-tt-act" style="background:#b87800" onclick="openChangeSubjectModal()">
+      🔄 Change Entire Subject
+    </button>
+    <form method="post" action="/timetable/copy-to-all" style="display:inline;margin:0" onsubmit="return confirm('Copy this timetable (Semester {{ sem }}) to ALL semesters (1 to 8)? This will keep all semesters identical.')">
+      <button type="submit" class="btn-tt-act" style="background:#0891b2">
+        📋 Apply to All Semesters
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if not adv and session.role not in ('parent', 'student') %}
+<div class="flash">Only this semester's class advisor or admin can change the timetable.</div>
+{% endif %}
+
+{% if rows %}
+<div class="next">
+  <div class="pulse"></div>
+  <div><small>Your day at a glance</small><div id="nx">Loading...</div></div>
+</div>
+
+<div class="legend2">
+  <small>Tap a subject to highlight it:</small>
+  {% for s in rows|map(attribute='subject')|unique %}
+  <button type="button" class="chip" data-s="{{ s }}" style="--c:{{ pal.get(s, '#4a6fa5') }}">{{ s }}</button>
+  {% endfor %}
+</div>
+
+<div class="ttwrap">
+  <div class="tt">
+    <div></div>
+    {% for d in days %}<div class="th" data-day="{{ d }}">{{ d }}</div>{% endfor %}
+    {% for t in times %}
+      {% set bd = rows|selectattr('time', 'eq', t)|selectattr('subject', 'in', ['Break', 'Lunch'])|list %}
+      {% set ns.n = ns.n + 1 %}
+      <div class="tm {% if adv %}tm-editable{% endif %}" {% if adv %}title="Click to change timing ({{ t|t12 }})" onclick="openTimeEditModal('{{ t }}')"{% endif %}>
+        <span>{{ t|t12 }}</span>
+        {% if adv %}<span class="tm-ico">✏️</span>{% endif %}
+      </div>
+      {% if bd|length >= 5 %}
+        <div class="cell band {{ 'brk' if bd[0].subject == 'Break' }}" data-day="all" data-t="{{ t }}" data-s="{{ bd[0].subject }}" style="grid-column:2/-1;--c:{{ pal.get(bd[0].subject, '#ffd166') }};--i:{{ ns.n }}">
+          <span class="lbl"><b>{{ '🍵' if bd[0].subject == 'Break' else '🍽️' }} {{ bd[0].subject }} time</b><small>{{ t|t12 }}</small></span>
+          <span class="live">● Happening now</span>
+        </div>
+      {% else %}
+        {% for d in days %}
+          {% set c = rows|selectattr('day', 'eq', d)|selectattr('time', 'eq', t)|first %}
+          {% if c %}
+            <div class="cell" data-day="{{ d }}" data-t="{{ t }}" data-s="{{ c.subject }}" style="--c:{{ pal.get(c.subject, '#4a6fa5') }};--i:{{ ns.n }}">
+              <b>{{ c.subject }}</b>
+              <small>{{ c.faculty }}</small>
+              <span class="live">● Live now</span>
+              {% if adv %}
+              <div class="slot-actions">
+                <button type="button" class="btn-slot-act edit" title="Edit slot (change subject, faculty, time)"
+                  data-id="{{ c.id }}"
+                  data-subject="{{ c.subject }}"
+                  data-faculty="{{ c.faculty }}"
+                  data-day="{{ c.day }}"
+                  data-time="{{ c.time }}"
+                  onclick="openSlotEditModal(this)">✏️</button>
+                <form class="x-form" method="post" action="/timetable/delete/{{ c.id }}" onsubmit="return confirm('Remove {{ c.subject }} ({{ c.day }} {{ c.time|t12 }})?')">
+                  <button type="submit" class="btn-slot-act del" title="Remove slot">×</button>
+                </form>
+              </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div></div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card"><p>No timetable has been added for this semester yet.</p></div>
+{% endif %}
+
+{% if adv %}
+<div class="grid">
+  <!-- Card 1: Break & Lunch -->
+  <form class="card" method="post" action="/timetable/breaks">
+    <h4>🍵 Break and 🍽️ lunch times (all days)</h4>
+    <small>Change the times, or leave one empty to remove it.</small><br>
+    <label>Break <input type="time" name="break" value="{{ brk }}"></label>
+    <label>Lunch <input type="time" name="lunch" value="{{ lun }}"></label>
+    <button>Save break and lunch</button>
+  </form>
+
+  <!-- Card 2: Change Period Timing -->
+  <form class="card" method="post" action="/timetable/change-time">
+    <h4>⏰ Change period timing</h4>
+    <small>Change the time for a period across the week or on a specific day.</small><br>
+    <label style="display:block">Current time:
+      <select name="old_time" required style="width:100%">
+        <option value="" disabled selected>-- Choose period time --</option>
+        {% for t in times %}
+        <option value="{{ t }}">{{ t|t12 }} ({{ t }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="display:block">New time:
+      <input type="time" name="new_time" required style="width:100%">
+    </label>
+    <label style="display:block">Days:
+      <select name="day" style="width:100%">
+        <option value="all">All days (Mon - Sat)</option>
+        <option value="Mon">Mon only</option>
+        <option value="Tue">Tue only</option>
+        <option value="Wed">Wed only</option>
+        <option value="Thu">Thu only</option>
+        <option value="Fri">Fri only</option>
+        <option value="Sat">Sat only</option>
+      </select>
+    </label>
+    <button style="background:#2d7f5e">Change period timing</button>
+  </form>
+
+  <!-- Card 3: Add Class Slot -->
+  <form class="card" method="post">
+    <h4>Add a class slot</h4>
+    <small>Add a class period to one day or all days.</small><br>
+    <label style="display:block">Day:
+      <select name="day" style="width:100%">
+        <option value="All">All Days (Mon - Sat)</option>
+        <option>Mon</option>
+        <option>Tue</option>
+        <option>Wed</option>
+        <option>Thu</option>
+        <option>Fri</option>
+        <option>Sat</option>
+      </select>
+    </label>
+    <label style="display:block">Time:
+      <input type="time" name="time" required style="width:100%">
+    </label>
+    <label style="display:block">Subject:
+      <input name="subject" placeholder="Subject name" required list="subjects-list" style="width:100%">
+    </label>
+    <label style="display:block">Faculty:
+      <select name="faculty" style="width:100%">
+        {% for f in fac %}<option value="{{ f.name }}">{{ f.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button>Add slot</button>
+  </form>
+
+  <!-- Card 3: Change Subject Across Timetable -->
+  <form class="card" method="post" action="/timetable/change-subject">
+    <h4>🔄 Change a subject across timetable</h4>
+    <small>Replace all slots of a subject in Semester {{ sem }} at once.</small><br>
+    <label style="display:block">Subject to change:
+      <select name="old_subject" required style="width:100%">
+        <option value="" disabled selected>-- Choose existing subject --</option>
+        {% for s in distinct_subjects %}
+        <option value="{{ s }}">{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="display:block">New subject name:
+      <input name="new_subject" placeholder="e.g. Artificial Intelligence" required list="subjects-list" style="width:100%">
+    </label>
+    <label style="display:block">Faculty:
+      <select name="faculty" style="width:100%">
+        <option value="">-- Keep current faculty or select new --</option>
+        {% for f in fac %}<option value="{{ f.name }}">{{ f.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label style="display:block">Days:
+      <select name="day" style="width:100%">
+        <option value="all">All days (Mon - Sat)</option>
+        <option value="Mon">Mon only</option>
+        <option value="Tue">Tue only</option>
+        <option value="Wed">Wed only</option>
+        <option value="Thu">Thu only</option>
+        <option value="Fri">Fri only</option>
+        <option value="Sat">Sat only</option>
+      </select>
+    </label>
+    <button>Change subject across timetable</button>
+  </form>
+</div>
+
+<!-- Modal 0: Change Period Timing Modal -->
+<div id="time-edit-modal" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0">⏰ Change Period Timing · Semester {{ sem }}</h3>
+      <button type="button" class="modal-close" onclick="closeTimeEditModal()" aria-label="Close">&times;</button>
+    </div>
+    <form method="post" action="/timetable/change-time">
+      <div class="modal-body">
+        <p style="font-size:0.88rem;color:#666;margin:0 0 14px">
+          Select a period time to shift or change its timing across the timetable.
+        </p>
+        <div style="display:grid;gap:12px">
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Current Timing</label>
+            <select name="old_time" id="time-modal-old" required style="width:100%">
+              <option value="" disabled selected>-- Choose current time --</option>
+              {% for t in times %}
+              <option value="{{ t }}">{{ t|t12 }} ({{ t }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">New Timing</label>
+            <input type="time" name="new_time" id="time-modal-new" required style="width:100%">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Target Days</label>
+            <select name="day" id="time-modal-day" style="width:100%">
+              <option value="all">All Days (Mon - Sat)</option>
+              <option value="Mon">Mon only</option>
+              <option value="Tue">Tue only</option>
+              <option value="Wed">Wed only</option>
+              <option value="Thu">Thu only</option>
+              <option value="Fri">Fri only</option>
+              <option value="Sat">Sat only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeTimeEditModal()">Cancel</button>
+        <button type="submit" class="ok" style="background:#2d7f5e">Save New Timing</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 1: Edit Single Slot Modal -->
+<div id="slot-edit-modal" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="slot-modal-title">Edit Class Slot</h3>
+      <button type="button" class="modal-close" onclick="closeSlotEditModal()" aria-label="Close">&times;</button>
+    </div>
+    <form id="slot-edit-form" method="post" action="">
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Day</label>
+            <select name="day" id="slot-input-day" style="width:100%">
+              <option>Mon</option>
+              <option>Tue</option>
+              <option>Wed</option>
+              <option>Thu</option>
+              <option>Fri</option>
+              <option>Sat</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Time</label>
+            <input type="time" name="time" id="slot-input-time" required style="width:100%">
+          </div>
+          <div style="grid-column: span 2">
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Subject</label>
+            <input name="subject" id="slot-input-subject" required list="subjects-list" placeholder="e.g. CN, CV, TOC, SE, EVS, RM" style="width:100%">
+          </div>
+          <div style="grid-column: span 2">
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Faculty</label>
+            <select name="faculty" id="slot-input-faculty" style="width:100%">
+              {% for f in fac %}
+              <option value="{{ f.name }}">{{ f.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div style="grid-column: span 2;background:#fff5e6;border:1px solid #ffd8a8;border-radius:8px;padding:10px 12px;margin-top:4px">
+            <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:600;color:var(--deep);margin:0;font-size:0.88rem">
+              <input type="checkbox" name="update_all_same" value="1" id="slot-input-all-same" style="margin-top:2px">
+              <span>Also apply this change to <b>all other slots</b> of <code id="slot-same-name" style="background:#fff;padding:1px 5px;border-radius:4px;color:var(--brand)">this subject</code> in Semester {{ sem }}</span>
+            </label>
+            <small style="display:block;margin-top:4px;color:#777;font-size:0.78rem">
+              Check this to rename/replace this subject and faculty across the whole semester at once.
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeSlotEditModal()">Cancel</button>
+        <button type="submit" class="ok">Save Slot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Change Entire Subject Modal -->
+<div id="change-subject-modal" class="modal-overlay" hidden>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="margin:0">🔄 Change Subject Across Timetable</h3>
+      <button type="button" class="modal-close" onclick="closeChangeSubjectModal()" aria-label="Close">&times;</button>
+    </div>
+    <form method="post" action="/timetable/change-subject">
+      <div class="modal-body">
+        <p style="font-size:0.88rem;color:#666;margin:0 0 14px">
+          Select an existing subject to replace it across all slots in Semester {{ sem }} with a new subject name and faculty.
+        </p>
+        <div style="display:grid;gap:12px">
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Current Subject to Replace</label>
+            <select name="old_subject" id="change-modal-old-sub" required style="width:100%">
+              <option value="" disabled selected>-- Select subject --</option>
+              {% for s in distinct_subjects %}
+              <option value="{{ s }}">{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">New Subject Name</label>
+            <input name="new_subject" id="change-modal-new-sub" required list="subjects-list" placeholder="e.g. Artificial Intelligence, Cloud Computing" style="width:100%">
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Assign Faculty</label>
+            <select name="faculty" id="change-modal-faculty" style="width:100%">
+              <option value="">-- Keep existing faculty or choose new --</option>
+              {% for f in fac %}
+              <option value="{{ f.name }}">{{ f.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;color:var(--deep);margin-bottom:3px">Target Days</label>
+            <select name="day" style="width:100%">
+              <option value="all">All Days (Mon - Sat)</option>
+              <option value="Mon">Mon only</option>
+              <option value="Tue">Tue only</option>
+              <option value="Wed">Wed only</option>
+              <option value="Thu">Thu only</option>
+              <option value="Fri">Fri only</option>
+              <option value="Sat">Sat only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeChangeSubjectModal()">Cancel</button>
+        <button type="submit" class="ok" style="background:#b87800">Change Subject Everywhere</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 3: Edit Whole Timetable Modal -->
+<div id="whole-tt-modal" class="modal-overlay" hidden>
+  <div class="modal-box modal-large">
+    <div class="modal-header">
+      <h3 style="margin:0">✏️ Edit Whole Timetable · Semester {{ sem }}</h3>
+      <button type="button" class="modal-close" onclick="closeWholeTimetableModal()" aria-label="Close">&times;</button>
+    </div>
+    <form method="post" action="/timetable/bulk-edit">
+      <div class="modal-body">
+        <p style="font-size:0.88rem;color:#666;margin:0 0 12px">
+          Edit subjects and faculty across the whole timetable below. Check <b>Remove</b> to delete any slot. Click <b>Save Whole Timetable</b> when finished.
+        </p>
+        <div class="overflow">
+          <table class="bulk-table">
+            <thead>
+              <tr>
+                <th style="width:100px">Day</th>
+                <th style="width:110px">Time</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+                <th style="width:70px;text-align:center">Remove</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in slots_all %}
+              <tr>
+                <td>
+                  <select name="day_{{ s.id }}" style="width:100%;padding:5px 6px;font-size:0.88rem">
+                    {% for d in days %}
+                    <option value="{{ d }}" {{ 'selected' if s.day == d }}>{{ d }}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td>
+                  <input type="time" name="time_{{ s.id }}" value="{{ s.time }}" style="width:100%;padding:5px 6px;font-size:0.88rem" required>
+                </td>
+                <td>
+                  <input name="subject_{{ s.id }}" value="{{ s.subject }}" required list="subjects-list" style="width:100%;padding:5px 8px;font-size:0.88rem">
+                </td>
+                <td>
+                  <select name="faculty_{{ s.id }}" style="width:100%;padding:5px 6px;font-size:0.88rem">
+                    {% for f in fac %}
+                    <option value="{{ f.name }}" {{ 'selected' if s.faculty == f.name }}>{{ f.name }}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td style="text-align:center">
+                  <input type="checkbox" name="delete_{{ s.id }}" value="1" title="Check to delete this slot" style="cursor:pointer">
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="5" style="text-align:center;padding:18px;color:#888">
+                  No slots currently in timetable for Semester {{ sem }}.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeWholeTimetableModal()">Cancel</button>
+        <button type="submit" class="ok" style="background:#4a6fa5">Save Whole Timetable</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<datalist id="subjects-list">
+  {% for s in distinct_subjects %}
+  <option value="{{ s }}">
+  {% endfor %}
+  <option value="CN">
+  <option value="CV">
+  <option value="TOC">
+  <option value="SE">
+  <option value="EVS">
+  <option value="RM">
+  <option value="CN Lab">
+  <option value="DV lab">
+  <option value="Artificial Intelligence">
+  <option value="Machine Learning">
+  <option value="Computer Networks">
+  <option value="Software Engineering">
+  <option value="Computer Vision">
+  <option value="Theory of Computation">
+  <option value="Research Methodology">
+  <option value="Environmental Studies">
+</datalist>
+{% endif %}
+
+<script>
+const fmt = t => {
+  const [h, m] = t.split(':');
+  return ((+h % 12) || 12) + ':' + m + ' ' + (+h < 12 ? 'AM' : 'PM');
+};
+const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const now = new Date();
+const td = D[now.getDay()];
+const mins = now.getHours() * 60 + now.getMinutes();
+const toM = t => {
+  const [h, m] = t.split(':');
+  return +h * 60 + +m;
+};
+
+document.querySelectorAll('.th[data-day="' + td + '"]').forEach(e => e.classList.add('today'));
+
+const tc = [...document.querySelectorAll('.cell[data-day="' + td + '"],.cell[data-day="all"]')].sort((a, b) => toM(a.dataset.t) - toM(b.dataset.t));
+let nxt = null;
+tc.forEach((c, i) => {
+  const s = toM(c.dataset.t), e = tc[i + 1] ? toM(tc[i + 1].dataset.t) : s + 60;
+  if (mins >= s && mins < e) c.classList.add('now');
+  else if (s > mins && !nxt) nxt = c;
+});
+
+const nx = document.getElementById('nx');
+const cur = document.querySelector('.cell.now');
+const f = c => c.dataset.s + (c.classList.contains('band') ? '' : ' · ' + c.querySelector('small').textContent);
+
+if (nx) {
+  nx.textContent = cur ? 'Live now: ' + f(cur) : nxt ? 'Next: ' + f(nxt) + ' at ' + fmt(nxt.dataset.t) + ' (in ' + (() => {
+    const d = toM(nxt.dataset.t) - mins;
+    return d >= 60 ? Math.floor(d / 60) + 'h ' + d % 60 + 'm' : d + ' min';
+  })() + ')' : tc.length ? 'No more classes today 🎉' : 'No classes today 🎉';
+}
+
+document.querySelectorAll('.legend2 .chip').forEach(b => b.onclick = () => {
+  const on = !b.classList.contains('on');
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  if (on) b.classList.add('on');
+  document.querySelectorAll('.cell').forEach(c => c.classList.toggle('dim', on && c.dataset.s != b.dataset.s));
+});
+
+{% if adv %}
+function openTimeEditModal(t) {
+  const modal = document.getElementById('time-edit-modal');
+  if (t) {
+    const sel = document.getElementById('time-modal-old');
+    if (sel) sel.value = t;
+    const inp = document.getElementById('time-modal-new');
+    if (inp) inp.value = t;
+  }
+  modal.hidden = false;
+}
+
+function closeTimeEditModal() {
+  const modal = document.getElementById('time-edit-modal');
+  if (modal) modal.hidden = true;
+}
+
+function openSlotEditModal(btn) {
+  const modal = document.getElementById('slot-edit-modal');
+  const form = document.getElementById('slot-edit-form');
+  const id = btn.dataset.id;
+  const sub = btn.dataset.subject || '';
+  const fac = btn.dataset.faculty || '';
+  const day = btn.dataset.day || 'Mon';
+  const time = btn.dataset.time || '';
+
+  form.action = '/timetable/edit/' + id;
+  document.getElementById('slot-modal-title').textContent = 'Edit Slot · ' + day + ' ' + (time ? fmt(time) : '');
+  document.getElementById('slot-input-day').value = day;
+  document.getElementById('slot-input-time').value = time;
+  document.getElementById('slot-input-subject').value = sub;
+  document.getElementById('slot-input-faculty').value = fac;
+  document.getElementById('slot-same-name').textContent = sub || 'this subject';
+  document.getElementById('slot-input-all-same').checked = false;
+  modal.hidden = false;
+}
+
+function closeSlotEditModal() {
+  const modal = document.getElementById('slot-edit-modal');
+  if (modal) modal.hidden = true;
+}
+
+function openChangeSubjectModal(sub) {
+  const modal = document.getElementById('change-subject-modal');
+  if (sub) {
+    const sel = document.getElementById('change-modal-old-sub');
+    if (sel) sel.value = sub;
+  }
+  modal.hidden = false;
+}
+
+function closeChangeSubjectModal() {
+  const modal = document.getElementById('change-subject-modal');
+  if (modal) modal.hidden = true;
+}
+
+function openWholeTimetableModal() {
+  const modal = document.getElementById('whole-tt-modal');
+  modal.hidden = false;
+}
+
+function closeWholeTimetableModal() {
+  const modal = document.getElementById('whole-tt-modal');
+  if (modal) modal.hidden = true;
+}
+
+['time-edit-modal', 'slot-edit-modal', 'change-subject-modal', 'whole-tt-modal'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('click', function(e) {
+      if (e.target === this) this.hidden = true;
+    });
+  }
+});
+
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeTimeEditModal();
+    closeSlotEditModal();
+    closeChangeSubjectModal();
+    closeWholeTimetableModal();
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

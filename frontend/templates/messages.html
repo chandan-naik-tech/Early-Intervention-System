@@ -1,7 +1,150 @@
-{% extends "base.html" %}{% block body %}<h2>Messages</h2>
-{% if session.role == 'parent' %}<div class="card"><h4>Faculty you can contact</h4>{% for f in faculty %}<span class="tag {{ 'p' if f.is_advisor else 's' }}" style="margin-right:6px">{{ f.name }} · {{ f.subject }}{{ ' · Class advisor' if f.is_advisor }}</span>{% endfor %}</div>{% endif %}
-<div class="card">{% for m in rows %}<div class="msg"><b>{{ m.sender }}</b> <small>{{ 'with ' ~ m.fname if m.fname }} · about {{ m.name }} · {{ m.date }}</small><br>{{ m.body }}{% if session.role != 'parent' and m.sender == 'Parent' %}<br><button type="button" class="sm" onclick="draft({{ m.mid }},{{ m.parent_id }})">AI draft reply</button>{% endif %}</div>{% else %}<p>No messages yet.</p>{% endfor %}</div>
-<form class="card" method="post"><h4>{{ 'Message a faculty member' if session.role == 'parent' else 'Message a parent' }}</h4>
-{% if session.role == 'parent' %}<select name="faculty_id">{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }} ({{ f.subject }}){{ ' - Class advisor' if f.is_advisor }}</option>{% endfor %}</select>
-{% else %}<select id="pp" name="parent_id">{% for p in parents %}<option value="{{ p.id }}">{{ p.name }} ({{ p.email }})</option>{% endfor %}</select>{% endif %}<br>
-<textarea id="bd" name="body" rows="3" style="width:100%" required></textarea><button>Send message</button></form><script>function draft(i,p){const t=document.getElementById('bd');t.value='Drafting...';document.getElementById('pp').value=p;fetch('/api/draft/'+i).then(r=>r.json()).then(d=>{t.value=d.text;t.focus()})}</script>{% endblock %}
+{% extends "base.html" %}{% block body %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+  <h2 style="margin:0">Messages &amp; Communications · {{ scope_text }}</h2>
+  {% if session.role not in ('parent', 'student') %}
+  <a href="/sms" class="btn" style="background:#2d7f5e;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:700">
+    📲 Open SMS &amp; WhatsApp Center
+  </a>
+  {% endif %}
+</div>
+
+<!-- Navigation Tabs for Message Types -->
+<div class="tabs2">
+  <button type="button" class="on" data-tab="tab-sms" onclick="switchMsgTab('tab-sms', this)">
+    📲 SMS &amp; WhatsApp Alerts ({{ sms_alerts|length }})
+  </button>
+  <button type="button" data-tab="tab-portal" onclick="switchMsgTab('tab-portal', this)">
+    💬 Portal Chat Messages ({{ rows|length }})
+  </button>
+</div>
+
+<!-- SECTION 1: SMS & WhatsApp Alerts to At-Risk Students -->
+<div id="tab-sms" class="msg-section">
+  <div class="card overflow">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <h3 style="margin:0">📲 SMS &amp; WhatsApp Alerts Sent to Parents</h3>
+      {% if session.role not in ('parent', 'student') %}
+      <a href="/sms" style="font-size:0.88rem;font-weight:700;color:var(--brand);text-decoration:none">
+        Send new alert or test phone &rarr;
+      </a>
+      {% endif %}
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:130px">Date &amp; Time</th>
+          <th style="width:160px">Student</th>
+          <th style="width:90px">Channel</th>
+          {% if session.role not in ('parent', 'student') %}
+          <th style="width:130px">Parent Phone</th>
+          {% endif %}
+          <th>Alert Message</th>
+          <th style="width:110px">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in sms_alerts %}
+        <tr>
+          <td style="font-size:0.82rem;color:#666">{{ a.date or '-' }}</td>
+          <td><b>{{ a.sname }}</b></td>
+          <td>
+            <span class="tag {{ 's' if a.channel == 'whatsapp' else 'p' }}" style="font-size:0.75rem;padding:2px 8px">
+              {{ '💬 WhatsApp' if a.channel == 'whatsapp' else '📱 SMS' }}
+            </span>
+          </td>
+          {% if session.role not in ('parent', 'student') %}
+          <td><code>{{ a.phone or '-' }}</code></td>
+          {% endif %}
+          <td style="font-size:0.85rem;max-width:340px;word-break:break-word">
+            {{ a.message }}
+          </td>
+          <td>
+            <span class="tag {{ 'r' if 'failed' in a.status|lower else 'p' if 'simulated' in a.status|lower else 's' }}" style="font-size:0.75rem">
+              {{ a.status }}
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="{{ '6' if session.role not in ('parent', 'student') else '5' }}" style="text-align:center;padding:24px;color:#888">
+            No SMS or WhatsApp alerts recorded yet.<br>
+            {% if session.role not in ('parent', 'student') %}
+            <small><a href="/sms" style="color:var(--brand);font-weight:600">Click here to send an alert to parents of at-risk students &rarr;</a></small>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 2: Portal Chat Messages -->
+<div id="tab-portal" class="msg-section" hidden>
+  {% if session.role in ('parent', 'student') %}
+  <div class="card">
+    <h4>Faculty you can contact</h4>
+    {% for f in faculty %}
+    <span class="tag {{ 'p' if (f.is_advisor and f.adv_sem == sem) else 's' }}" style="margin-right:6px">
+      {{ f.name }} · {{ f.subject }}{{ ' · Class advisor' if (f.is_advisor and f.adv_sem == sem) }}
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h3 style="margin-top:0">Direct Portal Conversations</h3>
+    {% for m in rows %}
+    <div class="msg">
+      <b>{{ m.sender }}</b>
+      <small>{{ 'with ' ~ m.fname if m.fname }} · about {{ m.name }} · {{ m.date }}</small><br>
+      {{ m.body }}
+      {% if session.role not in ('parent', 'student') and m.sender in ('Parent', 'Student') %}
+      <br><button type="button" class="sm" onclick="draft({{ m.mid }},{{ m.parent_id }})">AI draft reply</button>
+      {% endif %}
+    </div>
+    {% else %}
+    <p>No direct portal messages yet.</p>
+    {% endfor %}
+  </div>
+
+  <form class="card" method="post">
+    <h4>{{ 'Message a faculty member' if session.role in ('parent', 'student') else 'Message a parent or student' }}</h4>
+    {% if session.role in ('parent', 'student') %}
+    <select name="faculty_id" style="width:100%;max-width:320px">
+      {% for f in faculty %}
+      <option value="{{ f.id }}">{{ f.name }} ({{ f.subject }}){{ ' - Class advisor' if (f.is_advisor and f.adv_sem == sem) }}</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <select id="pp" name="parent_id" style="width:100%;max-width:320px">
+      {% for p in parents %}
+      <option value="{{ p.id }}">[{{ p.role|capitalize }}] {{ p.name }} ({{ p.email }})</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <br>
+    <textarea id="bd" name="body" rows="3" style="width:100%;margin-top:8px" placeholder="Write your message here..." required></textarea>
+    <button style="margin-top:8px">Send message</button>
+  </form>
+</div>
+
+<script>
+function switchMsgTab(tabId, btn) {
+  document.querySelectorAll('.msg-section').forEach(sec => sec.hidden = (sec.id !== tabId));
+  document.querySelectorAll('.tabs2 button').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function draft(i, p) {
+  const t = document.getElementById('bd');
+  t.value = 'Drafting...';
+  document.getElementById('pp').value = p;
+  fetch('/api/draft/' + i).then(r => r.json()).then(d => {
+    t.value = d.text;
+    t.focus();
+  });
+}
+</script>
+{% endblock %}

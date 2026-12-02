@@ -1,0 +1,948 @@
+student_id,subject,exam,score
+2,SE,Internal 1,21
+2,SE,Internal 2,22
+2,SE,Assignment,23
+2,TOC,Internal 1,19
+2,TOC,Internal 2,20
+2,TOC,Assignment,21
+2,CN,Internal 1,21
+2,CN,Internal 2,22
+2,CN,Assignment,23
+2,EVS,Internal 1,20
+2,EVS,Internal 2,21
+2,EVS,Assignment,22
+2,RM,Internal 1,20
+2,RM,Internal 2,21
+2,RM,Assignment,22
+2,CV,Internal 1,22
+2,CV,Internal 2,23
+2,CV,Assignment,24
+3,SE,Internal 1,16
+3,SE,Internal 2,17
+3,SE,Assignment,18
+3,TOC,Internal 1,14
+3,TOC,Internal 2,15
+3,TOC,Assignment,17
+3,CN,Internal 1,17
+3,CN,Internal 2,18
+3,CN,Assignment,19
+3,EVS,Internal 1,15
+3,EVS,Internal 2,16
+3,EVS,Assignment,18
+3,RM,Internal 1,16
+3,RM,Internal 2,17
+3,RM,Assignment,18
+3,CV,Internal 1,17
+3,CV,Internal 2,18
+3,CV,Assignment,20
+4,SE,Internal 1,23
+4,SE,Internal 2,24
+4,SE,Assignment,25
+4,TOC,Internal 1,22
+4,TOC,Internal 2,23
+4,TOC,Assignment,24
+4,CN,Internal 1,23
+4,CN,Internal 2,24
+4,CN,Assignment,25
+4,EVS,Internal 1,22
+4,EVS,Internal 2,23
+4,EVS,Assignment,24
+4,RM,Internal 1,22
+4,RM,Internal 2,24
+4,RM,Assignment,24
+4,CV,Internal 1,24
+4,CV,Internal 2,24
+4,CV,Assignment,25
+33,CN,Internal 1,18
+33,CN,Internal 2,19
+33,CN,Assignment,22
+34,CN,Internal 1,22
+34,CN,Internal 2,20
+34,CN,Assignment,20
+35,CN,Internal 1,18
+35,CN,Internal 2,19
+35,CN,Assignment,22
+36,CN,Internal 1,18
+36,CN,Internal 2,15
+36,CN,Assignment,20
+37,CN,Internal 1,19
+37,CN,Internal 2,20
+37,CN,Assignment,20
+38,CN,Internal 1,18
+38,CN,Internal 2,19
+38,CN,Assignment,20
+39,CN,Internal 1,19
+39,CN,Internal 2,20
+39,CN,Assignment,22
+33,CV,Internal 1,19
+33,CV,Internal 2,20
+33,CV,Assignment,20
+34,CV,Internal 1,18
+34,CV,Internal 2,19
+34,CV,Assignment,22
+35,CV,Internal 1,19
+35,CV,Internal 2,18
+35,CV,Assignment,20
+36,CV,Internal 1,18
+36,CV,Internal 2,19
+36,CV,Assignment,22
+37,CV,Internal 1,15
+37,CV,Internal 2,19
+37,CV,Assignment,23
+38,CV,Internal 1,20
+38,CV,Internal 2,20
+38,CV,Assignment,22
+39,CV,Internal 1,19
+39,CV,Internal 2,18
+39,CV,Assignment,22
+33,EVS,Internal 1,22
+33,EVS,Internal 2,20
+33,EVS,Assignment,22
+34,EVS,Internal 1,19
+34,EVS,Internal 2,23
+34,EVS,Assignment,22
+35,EVS,Internal 1,22
+35,EVS,Internal 2,23
+35,EVS,Assignment,20
+5,CN,Internal 1,20
+5,CN,Internal 2,20
+5,CN,Assignment,22
+5,CV,Internal 1,17
+5,CV,Internal 2,17
+5,CV,Assignment,16
+5,EVS,Internal 1,24
+5,EVS,Internal 2,20
+5,EVS,Assignment,24
+5,RM,Internal 1,18
+5,RM,Internal 2,18
+5,RM,Assignment,18
+5,SE,Internal 1,17
+5,SE,Internal 2,20
+5,SE,Assignment,20
+5,TOC,Internal 1,19
+5,TOC,Internal 2,16
+5,TOC,Assignment,19
+6,CN,Internal 1,19
+6,CN,Internal 2,21
+6,CN,Assignment,22
+6,CV,Internal 1,17
+6,CV,Internal 2,18
+6,CV,Assignment,20
+6,EVS,Internal 1,19
+6,EVS,Internal 2,18
+6,EVS,Assignment,18
+6,RM,Internal 1,17
+6,RM,Internal 2,17
+6,RM,Assignment,20
+6,SE,Internal 1,17
+6,SE,Internal 2,17
+6,SE,Assignment,19
+6,TOC,Internal 1,17
+6,TOC,Internal 2,20
+6,TOC,Assignment,21
+7,CN,Internal 1,18
+7,CN,Internal 2,15
+7,CN,Assignment,19
+7,CV,Internal 1,21
+7,CV,Internal 2,19
+7,CV,Assignment,21
+7,EVS,Internal 1,16
+7,EVS,Internal 2,16
+7,EVS,Assignment,17
+7,RM,Internal 1,17
+7,RM,Internal 2,18
+7,RM,Assignment,17
+7,SE,Internal 1,20
+7,SE,Internal 2,21
+7,SE,Assignment,20
+7,TOC,Internal 1,18
+7,TOC,Internal 2,18
+7,TOC,Assignment,17
+8,CN,Internal 1,22
+8,CN,Internal 2,20
+8,CN,Assignment,24
+8,CV,Internal 1,21
+8,CV,Internal 2,24
+8,CV,Assignment,21
+8,EVS,Internal 1,19
+8,EVS,Internal 2,19
+8,EVS,Assignment,18
+8,RM,Internal 1,24
+8,RM,Internal 2,21
+8,RM,Assignment,22
+8,SE,Internal 1,16
+8,SE,Internal 2,15
+8,SE,Assignment,17
+8,TOC,Internal 1,20
+8,TOC,Internal 2,18
+8,TOC,Assignment,19
+9,CN,Internal 1,21
+9,CN,Internal 2,20
+9,CN,Assignment,22
+9,CV,Internal 1,21
+9,CV,Internal 2,19
+9,CV,Assignment,20
+9,EVS,Internal 1,17
+9,EVS,Internal 2,20
+9,EVS,Assignment,20
+9,RM,Internal 1,21
+9,RM,Internal 2,20
+9,RM,Assignment,21
+9,SE,Internal 1,20
+9,SE,Internal 2,19
+9,SE,Assignment,19
+9,TOC,Internal 1,22
+9,TOC,Internal 2,19
+9,TOC,Assignment,19
+10,CN,Internal 1,16
+10,CN,Internal 2,16
+10,CN,Assignment,18
+10,CV,Internal 1,19
+10,CV,Internal 2,22
+10,CV,Assignment,22
+10,EVS,Internal 1,22
+10,EVS,Internal 2,23
+10,EVS,Assignment,21
+10,RM,Internal 1,19
+10,RM,Internal 2,19
+10,RM,Assignment,23
+10,SE,Internal 1,19
+10,SE,Internal 2,17
+10,SE,Assignment,19
+10,TOC,Internal 1,19
+10,TOC,Internal 2,21
+10,TOC,Assignment,18
+11,CN,Internal 1,22
+11,CN,Internal 2,24
+11,CN,Assignment,21
+11,CV,Internal 1,19
+11,CV,Internal 2,21
+11,CV,Assignment,23
+11,EVS,Internal 1,20
+11,EVS,Internal 2,20
+11,EVS,Assignment,21
+11,RM,Internal 1,20
+11,RM,Internal 2,20
+11,RM,Assignment,16
+11,SE,Internal 1,21
+11,SE,Internal 2,22
+11,SE,Assignment,19
+11,TOC,Internal 1,17
+11,TOC,Internal 2,17
+11,TOC,Assignment,16
+12,CN,Internal 1,16
+12,CN,Internal 2,19
+12,CN,Assignment,15
+12,CV,Internal 1,18
+12,CV,Internal 2,15
+12,CV,Assignment,19
+12,EVS,Internal 1,17
+12,EVS,Internal 2,19
+12,EVS,Assignment,20
+12,RM,Internal 1,18
+12,RM,Internal 2,20
+12,RM,Assignment,20
+12,SE,Internal 1,19
+12,SE,Internal 2,22
+12,SE,Assignment,19
+12,TOC,Internal 1,22
+12,TOC,Internal 2,23
+12,TOC,Assignment,22
+13,CN,Internal 1,22
+13,CN,Internal 2,21
+13,CN,Assignment,18
+13,CV,Internal 1,17
+13,CV,Internal 2,16
+13,CV,Assignment,18
+13,EVS,Internal 1,19
+13,EVS,Internal 2,19
+13,EVS,Assignment,16
+13,RM,Internal 1,20
+13,RM,Internal 2,19
+13,RM,Assignment,19
+13,SE,Internal 1,20
+13,SE,Internal 2,21
+13,SE,Assignment,20
+13,TOC,Internal 1,17
+13,TOC,Internal 2,15
+13,TOC,Assignment,19
+14,CN,Internal 1,18
+14,CN,Internal 2,19
+14,CN,Assignment,17
+14,CV,Internal 1,20
+14,CV,Internal 2,23
+14,CV,Assignment,23
+14,EVS,Internal 1,19
+14,EVS,Internal 2,21
+14,EVS,Assignment,21
+14,RM,Internal 1,16
+14,RM,Internal 2,16
+14,RM,Assignment,19
+14,SE,Internal 1,20
+14,SE,Internal 2,20
+14,SE,Assignment,20
+14,TOC,Internal 1,20
+14,TOC,Internal 2,20
+14,TOC,Assignment,20
+15,CN,Internal 1,20
+15,CN,Internal 2,18
+15,CN,Assignment,19
+15,CV,Internal 1,17
+15,CV,Internal 2,20
+15,CV,Assignment,19
+15,EVS,Internal 1,19
+15,EVS,Internal 2,17
+15,EVS,Assignment,18
+15,RM,Internal 1,19
+15,RM,Internal 2,18
+15,RM,Assignment,21
+15,SE,Internal 1,19
+15,SE,Internal 2,19
+15,SE,Assignment,23
+15,TOC,Internal 1,15
+15,TOC,Internal 2,16
+15,TOC,Assignment,16
+16,CN,Internal 1,21
+16,CN,Internal 2,21
+16,CN,Assignment,19
+16,CV,Internal 1,18
+16,CV,Internal 2,19
+16,CV,Assignment,21
+16,EVS,Internal 1,18
+16,EVS,Internal 2,17
+16,EVS,Assignment,18
+16,RM,Internal 1,20
+16,RM,Internal 2,21
+16,RM,Assignment,20
+16,SE,Internal 1,17
+16,SE,Internal 2,18
+16,SE,Assignment,17
+16,TOC,Internal 1,19
+16,TOC,Internal 2,19
+16,TOC,Assignment,15
+17,CN,Internal 1,22
+17,CN,Internal 2,20
+17,CN,Assignment,20
+17,CV,Internal 1,22
+17,CV,Internal 2,23
+17,CV,Assignment,23
+17,EVS,Internal 1,16
+17,EVS,Internal 2,20
+17,EVS,Assignment,16
+17,RM,Internal 1,16
+17,RM,Internal 2,20
+17,RM,Assignment,16
+17,SE,Internal 1,21
+17,SE,Internal 2,23
+17,SE,Assignment,20
+17,TOC,Internal 1,20
+17,TOC,Internal 2,23
+17,TOC,Assignment,23
+18,CN,Internal 1,19
+18,CN,Internal 2,15
+18,CN,Assignment,18
+18,CV,Internal 1,24
+18,CV,Internal 2,24
+18,CV,Assignment,24
+18,EVS,Internal 1,19
+18,EVS,Internal 2,18
+18,EVS,Assignment,19
+18,RM,Internal 1,18
+18,RM,Internal 2,19
+18,RM,Assignment,17
+18,SE,Internal 1,22
+18,SE,Internal 2,23
+18,SE,Assignment,22
+18,TOC,Internal 1,15
+18,TOC,Internal 2,18
+18,TOC,Assignment,19
+19,CN,Internal 1,19
+19,CN,Internal 2,19
+19,CN,Assignment,23
+19,CV,Internal 1,20
+19,CV,Internal 2,18
+19,CV,Assignment,17
+19,EVS,Internal 1,17
+19,EVS,Internal 2,18
+19,EVS,Assignment,19
+19,RM,Internal 1,18
+19,RM,Internal 2,20
+19,RM,Assignment,21
+19,SE,Internal 1,22
+19,SE,Internal 2,24
+19,SE,Assignment,24
+19,TOC,Internal 1,19
+19,TOC,Internal 2,17
+19,TOC,Assignment,15
+20,CN,Internal 1,18
+20,CN,Internal 2,16
+20,CN,Assignment,16
+20,CV,Internal 1,24
+20,CV,Internal 2,21
+20,CV,Assignment,22
+20,EVS,Internal 1,21
+20,EVS,Internal 2,18
+20,EVS,Assignment,19
+20,RM,Internal 1,18
+20,RM,Internal 2,20
+20,RM,Assignment,19
+20,SE,Internal 1,17
+20,SE,Internal 2,17
+20,SE,Assignment,20
+20,TOC,Internal 1,17
+20,TOC,Internal 2,17
+20,TOC,Assignment,19
+21,CN,Internal 1,18
+21,CN,Internal 2,17
+21,CN,Assignment,19
+21,CV,Internal 1,22
+21,CV,Internal 2,23
+21,CV,Assignment,19
+21,EVS,Internal 1,15
+21,EVS,Internal 2,16
+21,EVS,Assignment,19
+21,RM,Internal 1,17
+21,RM,Internal 2,19
+21,RM,Assignment,19
+21,SE,Internal 1,19
+21,SE,Internal 2,17
+21,SE,Assignment,16
+21,TOC,Internal 1,19
+21,TOC,Internal 2,17
+21,TOC,Assignment,19
+22,CN,Internal 1,17
+22,CN,Internal 2,16
+22,CN,Assignment,18
+22,CV,Internal 1,22
+22,CV,Internal 2,23
+22,CV,Assignment,20
+22,EVS,Internal 1,17
+22,EVS,Internal 2,17
+22,EVS,Assignment,19
+22,RM,Internal 1,16
+22,RM,Internal 2,17
+22,RM,Assignment,18
+22,SE,Internal 1,21
+22,SE,Internal 2,22
+22,SE,Assignment,21
+22,TOC,Internal 1,20
+22,TOC,Internal 2,23
+22,TOC,Assignment,20
+25,CN,Internal 1,19
+25,CN,Internal 2,19
+25,CN,Assignment,21
+25,CV,Internal 1,19
+25,CV,Internal 2,18
+25,CV,Assignment,18
+25,EVS,Internal 1,16
+25,EVS,Internal 2,18
+25,EVS,Assignment,17
+25,RM,Internal 1,17
+25,RM,Internal 2,19
+25,RM,Assignment,19
+25,SE,Internal 1,24
+25,SE,Internal 2,23
+25,SE,Assignment,24
+25,TOC,Internal 1,17
+25,TOC,Internal 2,17
+25,TOC,Assignment,19
+26,CN,Internal 1,20
+26,CN,Internal 2,18
+26,CN,Assignment,16
+26,CV,Internal 1,19
+26,CV,Internal 2,18
+26,CV,Assignment,17
+26,EVS,Internal 1,22
+26,EVS,Internal 2,23
+26,EVS,Assignment,24
+26,RM,Internal 1,19
+26,RM,Internal 2,22
+26,RM,Assignment,23
+26,SE,Internal 1,18
+26,SE,Internal 2,16
+26,SE,Assignment,19
+26,TOC,Internal 1,19
+26,TOC,Internal 2,19
+26,TOC,Assignment,16
+27,CN,Internal 1,20
+27,CN,Internal 2,17
+27,CN,Assignment,19
+27,CV,Internal 1,21
+27,CV,Internal 2,19
+27,CV,Assignment,21
+27,EVS,Internal 1,21
+27,EVS,Internal 2,22
+27,EVS,Assignment,21
+27,RM,Internal 1,20
+27,RM,Internal 2,22
+27,RM,Assignment,19
+27,SE,Internal 1,19
+27,SE,Internal 2,19
+27,SE,Assignment,17
+27,TOC,Internal 1,23
+27,TOC,Internal 2,21
+27,TOC,Assignment,22
+31,CN,Internal 1,19
+31,CN,Internal 2,21
+31,CN,Assignment,21
+31,CV,Internal 1,19
+31,CV,Internal 2,20
+31,CV,Assignment,20
+31,EVS,Internal 1,22
+31,EVS,Internal 2,23
+31,EVS,Assignment,23
+31,RM,Internal 1,19
+31,RM,Internal 2,22
+31,RM,Assignment,21
+31,SE,Internal 1,21
+31,SE,Internal 2,20
+31,SE,Assignment,22
+31,TOC,Internal 1,23
+31,TOC,Internal 2,21
+31,TOC,Assignment,19
+32,CN,Internal 1,18
+32,CN,Internal 2,17
+32,CN,Assignment,17
+32,CV,Internal 1,16
+32,CV,Internal 2,16
+32,CV,Assignment,17
+32,EVS,Internal 1,22
+32,EVS,Internal 2,18
+32,EVS,Assignment,21
+32,RM,Internal 1,22
+32,RM,Internal 2,19
+32,RM,Assignment,21
+32,SE,Internal 1,21
+32,SE,Internal 2,19
+32,SE,Assignment,19
+32,TOC,Internal 1,20
+32,TOC,Internal 2,20
+32,TOC,Assignment,23
+36,EVS,Internal 1,19
+36,EVS,Internal 2,18
+36,EVS,Assignment,22
+37,EVS,Internal 1,18
+37,EVS,Internal 2,19
+37,EVS,Assignment,22
+38,EVS,Internal 1,17
+38,EVS,Internal 2,15
+38,EVS,Assignment,22
+39,EVS,Internal 1,22
+39,EVS,Internal 2,21
+39,EVS,Assignment,22
+33,RM,Internal 1,21
+33,RM,Internal 2,15
+33,RM,Assignment,15
+34,RM,Internal 1,11
+34,RM,Internal 2,10
+34,RM,Assignment,22
+35,RM,Internal 1,22
+35,RM,Internal 2,20
+35,RM,Assignment,15
+36,RM,Internal 1,12
+36,RM,Internal 2,14
+36,RM,Assignment,15
+37,RM,Internal 1,12
+37,RM,Internal 2,14
+37,RM,Assignment,20
+38,RM,Internal 1,20
+38,RM,Internal 2,19
+38,RM,Assignment,22
+39,RM,Internal 1,20
+39,RM,Internal 2,17
+39,RM,Assignment,22
+33,SE,Internal 1,21
+33,SE,Internal 2,20
+33,SE,Assignment,22
+34,SE,Internal 1,20
+34,SE,Internal 2,14
+34,SE,Assignment,20
+35,SE,Internal 1,14
+35,SE,Internal 2,15
+35,SE,Assignment,20
+36,SE,Internal 1,9
+36,SE,Internal 2,9
+36,SE,Assignment,14
+37,SE,Internal 1,10
+37,SE,Internal 2,11
+37,SE,Assignment,15
+38,SE,Internal 1,11
+38,SE,Internal 2,15
+38,SE,Assignment,20
+39,SE,Internal 1,17
+39,SE,Internal 2,18
+39,SE,Assignment,20
+33,TOC,Internal 1,11
+33,TOC,Internal 2,12
+33,TOC,Assignment,20
+34,TOC,Internal 1,15
+34,TOC,Internal 2,14
+34,TOC,Assignment,18
+35,TOC,Internal 1,14
+35,TOC,Internal 2,16
+35,TOC,Assignment,17
+36,TOC,Internal 1,14
+36,TOC,Internal 2,13
+36,TOC,Assignment,15
+37,TOC,Internal 1,14
+37,TOC,Internal 2,15
+37,TOC,Assignment,20
+38,TOC,Internal 1,15
+38,TOC,Internal 2,14
+38,TOC,Assignment,20
+39,TOC,Internal 1,14
+39,TOC,Internal 2,13
+39,TOC,Assignment,20
+40,CN,Internal 1,15
+40,CN,Internal 2,16
+40,CN,Assignment,20
+41,CN,Internal 1,14
+41,CN,Internal 2,15
+41,CN,Assignment,18
+42,CN,Internal 1,15
+42,CN,Internal 2,16
+42,CN,Assignment,18
+43,CN,Internal 1,18
+43,CN,Internal 2,17
+43,CN,Assignment,20
+44,CN,Internal 1,17
+44,CN,Internal 2,18
+44,CN,Assignment,20
+45,CN,Internal 1,17
+45,CN,Internal 2,16
+45,CN,Assignment,20
+46,CN,Internal 1,15
+46,CN,Internal 2,20
+46,CN,Assignment,20
+47,CN,Internal 1,15
+47,CN,Internal 2,18
+47,CN,Assignment,16
+40,CV,Internal 1,15
+40,CV,Internal 2,15
+40,CV,Assignment,20
+41,CV,Internal 1,15
+41,CV,Internal 2,18
+41,CV,Assignment,20
+42,CV,Internal 1,15
+42,CV,Internal 2,16
+42,CV,Assignment,20
+43,CV,Internal 1,16
+43,CV,Internal 2,19
+43,CV,Assignment,20
+44,CV,Internal 1,12
+44,CV,Internal 2,13
+44,CV,Assignment,20
+45,CV,Internal 1,14
+45,CV,Internal 2,13
+45,CV,Assignment,20
+46,CV,Internal 1,15
+46,CV,Internal 2,9
+46,CV,Assignment,14
+47,CV,Internal 1,14
+47,CV,Internal 2,15
+47,CV,Assignment,20
+40,EVS,Internal 1,12
+40,EVS,Internal 2,12
+40,EVS,Assignment,18
+41,EVS,Internal 1,15
+41,EVS,Internal 2,16
+41,EVS,Assignment,20
+42,EVS,Internal 1,10
+42,EVS,Internal 2,9
+42,EVS,Assignment,15
+43,EVS,Internal 1,8
+43,EVS,Internal 2,7
+43,EVS,Assignment,15
+44,EVS,Internal 1,5
+44,EVS,Internal 2,9
+44,EVS,Assignment,15
+45,EVS,Internal 1,15
+45,EVS,Internal 2,12
+45,EVS,Assignment,15
+46,EVS,Internal 1,15
+46,EVS,Internal 2,15
+46,EVS,Assignment,20
+47,EVS,Internal 1,22
+47,EVS,Internal 2,21
+47,EVS,Assignment,22
+5,EVS,Internal 1,14
+5,EVS,Internal 2,15
+5,EVS,Assignment,15
+40,RM,Internal 1,15
+40,RM,Internal 2,12
+40,RM,Assignment,20
+41,RM,Internal 1,14
+41,RM,Internal 2,11
+41,RM,Assignment,15
+42,RM,Internal 1,11
+42,RM,Internal 2,10
+42,RM,Assignment,15
+43,RM,Internal 1,10
+43,RM,Internal 2,12
+43,RM,Assignment,15
+44,RM,Internal 1,15
+44,RM,Internal 2,12
+44,RM,Assignment,20
+45,RM,Internal 1,12
+45,RM,Internal 2,11
+45,RM,Assignment,12
+46,RM,Internal 1,12
+46,RM,Internal 2,11
+46,RM,Assignment,10
+47,RM,Internal 1,12
+47,RM,Internal 2,14
+47,RM,Assignment,15
+40,SE,Internal 1,11
+40,SE,Internal 2,10
+40,SE,Assignment,12
+41,SE,Internal 1,15
+41,SE,Internal 2,13
+41,SE,Assignment,14
+42,SE,Internal 1,12
+42,SE,Internal 2,15
+42,SE,Assignment,20
+43,SE,Internal 1,12
+43,SE,Internal 2,15
+43,SE,Assignment,20
+44,SE,Internal 1,15
+44,SE,Internal 2,20
+44,SE,Internal 1,15
+44,SE,Internal 2,20
+44,SE,Assignment,20
+45,SE,Internal 1,11
+45,SE,Internal 2,10
+45,SE,Assignment,15
+46,SE,Internal 1,11
+46,SE,Internal 2,15
+46,SE,Assignment,15
+47,SE,Internal 1,15
+47,SE,Internal 2,14
+47,SE,Assignment,15
+40,TOC,Internal 1,15
+40,TOC,Internal 2,14
+40,TOC,Assignment,15
+41,TOC,Internal 1,15
+41,TOC,Internal 2,15
+41,TOC,Assignment,20
+42,TOC,Internal 1,12
+42,TOC,Internal 2,14
+42,TOC,Assignment,25
+43,TOC,Internal 1,15
+43,TOC,Internal 2,14
+43,TOC,Assignment,20
+44,TOC,Internal 1,12
+44,TOC,Internal 2,15
+44,TOC,Assignment,15
+45,TOC,Internal 1,15
+45,TOC,Internal 2,16
+45,TOC,Assignment,20
+46,TOC,Internal 1,12
+46,TOC,Internal 2,15
+46,TOC,Assignment,20
+47,TOC,Internal 1,15
+47,TOC,Internal 2,15
+47,TOC,Assignment,20
+48,CN,Internal 1,15
+48,CN,Internal 2,15
+48,CN,Assignment,20
+49,CN,Internal 1,14
+49,CN,Internal 2,13
+49,CN,Assignment,20
+50,CN,Internal 1,15
+50,CN,Internal 2,14
+50,CN,Assignment,20
+51,CN,Internal 1,15
+51,CN,Internal 2,14
+51,CN,Assignment,20
+52,CN,Internal 1,14
+52,CN,Internal 2,13
+52,CN,Assignment,15
+53,CN,Internal 1,15
+53,CN,Internal 2,16
+53,CN,Assignment,18
+54,CN,Internal 1,15
+54,CN,Internal 2,14
+54,CN,Assignment,15
+48,CV,Internal 1,15
+48,CV,Internal 2,16
+48,CV,Assignment,17
+49,CV,Internal 1,15
+49,CV,Internal 2,16
+49,CV,Assignment,15
+50,CV,Internal 1,15
+50,CV,Internal 2,14
+50,CV,Assignment,20
+51,CV,Internal 1,15
+51,CV,Internal 2,14
+51,CV,Assignment,20
+52,CV,Internal 1,15
+52,CV,Internal 2,19
+52,CV,Assignment,19
+53,CV,Internal 1,15
+53,CV,Internal 2,15
+53,CV,Assignment,20
+54,CV,Internal 1,15
+54,CV,Internal 2,14
+54,CV,Assignment,19
+48,EVS,Internal 1,15
+48,EVS,Internal 2,14
+48,EVS,Assignment,20
+49,EVS,Internal 1,15
+49,EVS,Internal 2,15
+49,EVS,Assignment,20
+50,EVS,Internal 1,15
+50,EVS,Internal 2,14
+50,EVS,Assignment,20
+51,EVS,Internal 1,15
+51,EVS,Internal 2,14
+51,EVS,Assignment,20
+52,EVS,Internal 1,15
+52,EVS,Internal 2,20
+52,EVS,Assignment,22
+53,EVS,Internal 1,19
+53,EVS,Internal 2,20
+53,EVS,Assignment,22
+54,EVS,Internal 1,21
+54,EVS,Internal 2,20
+54,EVS,Assignment,22
+48,RM,Internal 1,12
+48,RM,Internal 2,10
+48,RM,Assignment,14
+49,RM,Internal 1,15
+49,RM,Internal 2,10
+49,RM,Assignment,15
+50,RM,Internal 1,9
+50,RM,Internal 2,10
+50,RM,Assignment,12
+51,RM,Internal 1,12
+51,RM,Internal 2,11
+51,RM,Assignment,15
+52,RM,Internal 1,15
+52,RM,Internal 2,10
+52,RM,Assignment,15
+53,RM,Internal 1,15
+53,RM,Internal 2,16
+53,RM,Assignment,19
+54,RM,Internal 1,15
+54,RM,Internal 2,14
+54,RM,Assignment,16
+48,SE,Internal 1,15
+48,SE,Internal 2,12
+48,SE,Assignment,12
+49,SE,Internal 1,14
+49,SE,Internal 2,15
+49,SE,Assignment,16
+50,SE,Internal 1,15
+50,SE,Internal 2,20
+50,SE,Assignment,20
+51,SE,Internal 1,12
+51,SE,Internal 2,15
+51,SE,Assignment,15
+52,SE,Internal 1,15
+52,SE,Internal 2,12
+52,SE,Assignment,12
+53,SE,Internal 1,12
+53,SE,Internal 2,14
+53,SE,Assignment,15
+54,SE,Internal 1,15
+54,SE,Internal 2,20
+54,SE,Assignment,20
+48,TOC,Internal 1,15
+48,TOC,Internal 2,12
+48,TOC,Assignment,20
+49,TOC,Internal 1,15
+49,TOC,Internal 2,12
+49,TOC,Assignment,16
+50,TOC,Internal 1,15
+50,TOC,Internal 2,17
+50,TOC,Assignment,18
+51,TOC,Internal 1,15
+51,TOC,Internal 2,14
+51,TOC,Assignment,15
+52,TOC,Internal 1,15
+52,TOC,Internal 2,19
+52,TOC,Assignment,20
+53,TOC,Internal 1,14
+53,TOC,Internal 2,15
+53,TOC,Assignment,18
+54,TOC,Internal 1,15
+54,TOC,Internal 2,16
+54,TOC,Assignment,17
+55,CN,Internal 1,15
+55,CN,Internal 2,17
+55,CN,Assignment,15
+56,CN,Internal 1,15
+56,CN,Internal 2,10
+56,CN,Assignment,15
+57,CN,Internal 1,9
+57,CN,Internal 2,9
+57,CN,Assignment,15
+58,CN,Internal 1,15
+58,CN,Internal 2,19
+58,CN,Assignment,20
+55,CV,Internal 1,14
+55,CV,Internal 2,16
+55,CV,Assignment,20
+56,CV,Internal 1,20
+56,CV,Internal 2,20
+56,CV,Assignment,22
+57,CV,Internal 1,15
+57,CV,Internal 2,14
+57,CV,Assignment,20
+58,CV,Internal 1,15
+58,CV,Internal 2,14
+58,CV,Assignment,20
+55,EVS,Internal 1,21
+55,EVS,Internal 2,20
+55,EVS,Assignment,22
+56,EVS,Internal 1,21
+56,EVS,Internal 2,20
+56,EVS,Assignment,22
+57,EVS,Internal 1,12
+57,EVS,Internal 2,15
+57,EVS,Assignment,19
+58,EVS,Internal 1,15
+58,EVS,Internal 2,19
+58,EVS,Assignment,15
+55,RM,Internal 1,20
+55,RM,Internal 2,20
+55,RM,Assignment,22
+56,RM,Internal 1,23
+56,RM,Internal 2,22
+56,RM,Assignment,20
+57,RM,Internal 1,15
+57,RM,Internal 2,14
+57,RM,Assignment,15
+58,RM,Internal 1,15
+58,RM,Internal 2,16
+58,RM,Assignment,17
+55,SE,Internal 1,14
+55,SE,Internal 2,20
+55,SE,Assignment,22
+56,SE,Internal 1,20
+56,SE,Internal 2,21
+56,SE,Assignment,22
+57,SE,Internal 1,21
+57,SE,Internal 2,12
+57,SE,Assignment,15
+58,SE,Internal 1,15
+58,SE,Internal 2,21
+58,SE,Assignment,22
+55,TOC,Internal 1,21
+55,TOC,Internal 2,22
+55,TOC,Assignment,20
+56,TOC,Internal 1,22
+56,TOC,Internal 2,21
+56,TOC,Assignment,20
+56,TOC,Internal 1,22
+56,TOC,Internal 2,21
+56,TOC,Assignment,20
+57,TOC,Internal 1,15
+57,TOC,Internal 2,9
+57,TOC,Assignment,11
+58,TOC,Internal 1,15
+58,TOC,Internal 2,12
+58,TOC,Assignment,15
+4,CN,Internal 1,18
+4,CN,Internal 2,19
+4,CN,Assignment,15

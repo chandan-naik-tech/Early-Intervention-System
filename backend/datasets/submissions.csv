@@ -1,0 +1,121 @@
+student_id,title,days_late,subject,due_date,submitted_date,assignment_id,status
+2,Assignment 1: Computer Network course completion certificate,0,CN,2026-11-05,2026-11-05,1,submitted
+3,Assignment 1: Computer Network course completion certificate,18,CN,2026-11-05,,1,pending
+4,Assignment 1: Computer Network course completion certificate,1,CN,2026-11-05,2026-11-06,1,submitted
+5,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,6,submitted
+5,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,7,submitted
+5,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,8,submitted
+5,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,9,submitted
+5,Assignment 5: Literature Survey & Methodology,2,RM,2026-11-20,2026-11-22,10,submitted
+6,Assignment 1: Network Layer & Addressing,1,CN,2026-11-05,2026-11-06,6,submitted
+6,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,7,submitted
+6,Assignment 3: Regular Expressions & DFA,0,TOC,2026-11-15,2026-11-15,8,submitted
+6,Assignment 4: Software Requirements & Use Cases,0,SE,2026-11-18,2026-11-18,9,submitted
+6,Assignment 5: Literature Survey & Methodology,2,RM,2026-11-20,2026-11-22,10,submitted
+7,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,6,submitted
+7,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,7,submitted
+7,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,8,submitted
+7,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,9,submitted
+7,Assignment 5: Literature Survey & Methodology,2,RM,2026-11-20,2026-11-22,10,submitted
+8,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,6,submitted
+8,Assignment 2: Spatial Filters & Edge Detection,2,CV,2026-11-10,2026-11-12,7,submitted
+8,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,8,submitted
+8,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,9,submitted
+8,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,10,submitted
+9,Assignment 1: Network Layer & Addressing,0,CN,2026-11-05,2026-11-05,11,submitted
+9,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,12,submitted
+9,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,13,submitted
+9,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,14,submitted
+9,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,15,submitted
+10,Assignment 1: Network Layer & Addressing,1,CN,2026-11-05,2026-11-06,11,submitted
+10,Assignment 2: Spatial Filters & Edge Detection,2,CV,2026-11-10,2026-11-12,12,submitted
+10,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,13,submitted
+10,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,14,submitted
+10,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,15,submitted
+11,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,11,submitted
+11,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,12,submitted
+11,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,13,submitted
+11,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,14,submitted
+11,Assignment 5: Literature Survey & Methodology,4,RM,2026-11-20,2026-11-24,15,submitted
+12,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,11,submitted
+12,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,12,submitted
+12,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,13,submitted
+12,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,14,submitted
+12,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,15,submitted
+13,Assignment 1: Network Layer & Addressing,1,CN,2026-11-05,2026-11-06,16,submitted
+13,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,17,submitted
+13,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,18,submitted
+13,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,19,submitted
+13,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,20,submitted
+14,Assignment 1: Network Layer & Addressing,1,CN,2026-11-05,2026-11-06,16,submitted
+14,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,17,submitted
+14,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,18,submitted
+14,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,19,submitted
+14,Assignment 5: Literature Survey & Methodology,2,RM,2026-11-20,2026-11-22,20,submitted
+15,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,16,submitted
+15,Assignment 2: Spatial Filters & Edge Detection,2,CV,2026-11-10,2026-11-12,17,submitted
+15,Assignment 3: Regular Expressions & DFA,2,TOC,2026-11-15,2026-11-17,18,submitted
+15,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,19,submitted
+15,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,20,submitted
+16,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,16,submitted
+16,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,17,submitted
+16,Assignment 3: Regular Expressions & DFA,4,TOC,2026-11-15,2026-11-19,18,submitted
+16,Assignment 4: Software Requirements & Use Cases,4,SE,2026-11-18,2026-11-22,19,submitted
+16,Assignment 5: Literature Survey & Methodology,4,RM,2026-11-20,2026-11-24,20,submitted
+17,Assignment 1: Network Layer & Addressing,0,CN,2026-11-05,2026-11-05,21,submitted
+17,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,22,submitted
+17,Assignment 3: Regular Expressions & DFA,0,TOC,2026-11-15,2026-11-15,23,submitted
+17,Assignment 4: Software Requirements & Use Cases,0,SE,2026-11-18,2026-11-18,24,submitted
+17,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,25,submitted
+18,Assignment 1: Network Layer & Addressing,5,CN,2026-11-05,2026-11-10,21,submitted
+18,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,22,submitted
+18,Assignment 3: Regular Expressions & DFA,5,TOC,2026-11-15,2026-11-20,23,submitted
+18,Assignment 4: Software Requirements & Use Cases,5,SE,2026-11-18,2026-11-23,24,submitted
+18,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,25,submitted
+19,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,21,submitted
+19,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,22,submitted
+19,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,23,submitted
+19,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,24,submitted
+19,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,25,submitted
+20,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,21,submitted
+20,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,22,submitted
+20,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,23,submitted
+20,Assignment 4: Software Requirements & Use Cases,2,SE,2026-11-18,2026-11-20,24,submitted
+20,Assignment 5: Literature Survey & Methodology,2,RM,2026-11-20,2026-11-22,25,submitted
+21,Assignment 1: Network Layer & Addressing,0,CN,2026-11-05,2026-11-05,26,submitted
+21,Assignment 2: Spatial Filters & Edge Detection,0,CV,2026-11-10,2026-11-10,27,submitted
+21,Assignment 3: Regular Expressions & DFA,0,TOC,2026-11-15,2026-11-15,28,submitted
+21,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,29,submitted
+21,Assignment 5: Literature Survey & Methodology,0,RM,2026-11-20,2026-11-20,30,submitted
+22,Assignment 1: Network Layer & Addressing,1,CN,2026-11-05,2026-11-06,26,submitted
+22,Assignment 2: Spatial Filters & Edge Detection,1,CV,2026-11-10,2026-11-11,27,submitted
+22,Assignment 3: Regular Expressions & DFA,0,TOC,2026-11-15,2026-11-15,28,submitted
+22,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,29,submitted
+22,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,30,submitted
+25,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,31,submitted
+25,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,32,submitted
+25,Assignment 3: Regular Expressions & DFA,4,TOC,2026-11-15,2026-11-19,33,submitted
+25,Assignment 4: Software Requirements & Use Cases,4,SE,2026-11-18,2026-11-22,34,submitted
+25,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,35,submitted
+26,Assignment 1: Network Layer & Addressing,2,CN,2026-11-05,2026-11-07,31,submitted
+26,Assignment 2: Spatial Filters & Edge Detection,0,CV,2026-11-10,2026-11-10,32,submitted
+26,Assignment 3: Regular Expressions & DFA,1,TOC,2026-11-15,2026-11-16,33,submitted
+26,Assignment 4: Software Requirements & Use Cases,1,SE,2026-11-18,2026-11-19,34,submitted
+26,Assignment 5: Literature Survey & Methodology,1,RM,2026-11-20,2026-11-21,35,submitted
+27,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,31,submitted
+27,Assignment 2: Spatial Filters & Edge Detection,3,CV,2026-11-10,2026-11-13,32,submitted
+27,Assignment 3: Regular Expressions & DFA,3,TOC,2026-11-15,2026-11-18,33,submitted
+27,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,34,submitted
+27,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,35,submitted
+31,Assignment 1: Network Layer & Addressing,3,CN,2026-11-05,2026-11-08,36,submitted
+31,Assignment 2: Spatial Filters & Edge Detection,2,CV,2026-11-10,2026-11-12,37,submitted
+31,Assignment 3: Regular Expressions & DFA,4,TOC,2026-11-15,2026-11-19,38,submitted
+31,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,39,submitted
+31,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,40,submitted
+32,Assignment 1: Network Layer & Addressing,4,CN,2026-11-05,2026-11-09,36,submitted
+32,Assignment 2: Spatial Filters & Edge Detection,4,CV,2026-11-10,2026-11-14,37,submitted
+32,Assignment 3: Regular Expressions & DFA,4,TOC,2026-11-15,2026-11-19,38,submitted
+32,Assignment 4: Software Requirements & Use Cases,3,SE,2026-11-18,2026-11-21,39,submitted
+32,Assignment 5: Literature Survey & Methodology,3,RM,2026-11-20,2026-11-23,40,submitted
+33,Assignment 1: Computer Network course completion certificate,2,CN,2026-11-05,2026-11-07,1,submitted
+34,Assignment 1: Computer Network course completion certificate,18,CN,2026-11-05,,1,pending

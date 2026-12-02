@@ -1,10 +1,62 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ TITLE }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/style.css"><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script></head>
-<body class="{{ '' if session.uid else 'auth' }}">
-{% if session.uid %}{% set P = session.role == 'parent' %}<aside><div class="brand">EIS<small>{{ TITLE }}</small></div><nav>
-<a href="{{ '/parent' if P else '/staff' }}">Dashboard</a>{% if not P %}<a href="/attendance">Take attendance</a><a href="/students">Students</a>{% endif %}{% if admin %}<a href="/users">Users &amp; logins</a>{% endif %}
-<a href="/timetable">Timetable</a>{% if P %}<a href="/assistant">AI coach</a>{% endif %}<a href="/messages">Messages</a><a href="/leave">{{ 'Leave' if P else 'Leave requests' }}</a>
-{% if not P %}<a href="/report.csv">Download class report</a>{% endif %}</nav>
-<div class="me">{{ session.name }}<br><a href="/logout">Log out</a></div></aside>{% endif %}
-<main>{% if session.uid %}{% if sems %}<div class="tabs">{% for n in sems %}<a href="?sem={{ n }}" class="{{ 'on' if n == sem }}">Sem {{ n }}</a>{% endfor %}</div>{% else %}<div class="tabs"><a class="on">Semester {{ sem }} portal</a></div>{% endif %}{% endif %}{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main></body></html>
+{% set show_shell = session.uid and request.endpoint != 'admin_choose_dept' %}
+<body class="{{ '' if show_shell else 'auth' }}">
+{% if show_shell %}{% set P = session.role in ('parent', 'student') %}<aside><div class="brand">EIS<small>{{ TITLE }}</small></div>
+<div style="margin:8px 0 6px;padding:7px 10px;background:rgba(255,255,255,0.22);border-radius:8px;font-size:0.78rem;font-weight:700;color:var(--deep)">
+  🏛️ {{ scope_text }}
+  {% if admin %}
+  <form method="post" action="/set-scope" id="adm-scope-form" style="margin-top:6px">
+    <select name="dept" id="sb-dept" onchange="onSbDeptChange()" style="width:100%;padding:4px 6px;font-size:0.75rem;font-weight:700;border-radius:5px">
+      {% for d in DEPARTMENTS %}
+      <option value="{{ d.code }}" {{ 'selected' if dept == d.code }}>{{ d.code }} — {{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="branch" id="sb-branch" onchange="this.form.submit()" style="width:100%;padding:4px 6px;font-size:0.75rem;font-weight:700;border-radius:5px;margin-top:4px;{{ '' if DEPT_BRANCHES.get(dept) else 'display:none' }}">
+      {% for b in DEPT_BRANCHES.get(dept, ['AIML/DS', 'CS', 'IS']) %}
+      <option value="{{ b }}" {{ 'selected' if branch == b }}>{{ b }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <script>
+  function onSbDeptChange(){
+    var db={{ DEPT_BRANCHES|tojson }}, d=document.getElementById('sb-dept').value, bs=document.getElementById('sb-branch');
+    var list=db[d]||[];
+    if(list.length){
+      bs.innerHTML=list.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
+      bs.style.display='';
+    } else {
+      bs.innerHTML='<option value=""></option>';
+      bs.style.display='none';
+    }
+    document.getElementById('adm-scope-form').submit();
+  }
+  </script>
+  {% endif %}
+</div>
+<div class="lang-switcher no-print" style="padding:8px 10px;background:rgba(255,255,255,0.08);border-radius:8px;margin:6px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+  <span style="font-size:0.78rem;font-weight:700;opacity:0.9">🌐 {{ T('Language') }}:</span>
+  <select onchange="location.href='/set-lang/'+this.value" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:6px;padding:3px 6px;font-size:0.75rem;font-weight:700;cursor:pointer;outline:none;max-width:130px">
+    {% for code, name in languages.items() %}
+    <option value="{{ code }}" {{ 'selected' if cur_lang == code }} style="color:#000;font-weight:700">{{ name }}</option>
+    {% endfor %}
+  </select>
+</div>
+<nav>
+<a href="{{ '/student' if session.role == 'student' else '/parent' if session.role == 'parent' else '/staff' }}">{{ T('Dashboard') }}</a>{% if not P %}<a href="/attendance">{{ T('Take attendance') }}</a><a href="/students">{{ T('Students') }}</a>{% endif %}<a href="/academics">{{ T('📊 Academics') }}</a><a href="/assignments">{{ T('Assignments') }}</a>{% if admin %}<a href="/users">{{ T('Users & logins') }}</a>{% endif %}
+<a href="/timetable">{{ T('Timetable') }}</a>{% if P %}<a href="/assistant">{{ T('AI coach') }}</a>{% endif %}<a href="/messages">{{ T('Messages') }}</a>{% if not P %}<a href="/sms">{{ T('SMS & WhatsApp') }}</a>{% endif %}<a href="/leave">{{ T('Leave') if P else T('Leave requests') }}</a>
+{% if not P %}<a href="/report.csv">{{ T('Download class report') }}</a>{% endif %}</nav>
+<div class="me">{{ session.name }} ({{ 'Student' if session.role == 'student' else session.role|capitalize }})<br><a href="/logout">{{ T('Log out') }}</a></div></aside>{% endif %}
+<main>{% if show_shell %}
+<div class="top-lang-bar no-print" style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+  <span style="font-size:0.8rem;font-weight:700;color:var(--deep)">🌐 {{ T('Language') }}:</span>
+  <div style="display:inline-flex;gap:3px;flex-wrap:wrap">
+    {% for code, name in languages.items() %}
+    <a href="/set-lang/{{ code }}" class="btn" style="padding:2px 7px;font-size:0.74rem;text-decoration:none;background:{{ 'var(--brand)' if cur_lang == code else '#e2e8f0' }};color:{{ '#fff' if cur_lang == code else '#333' }};font-weight:700;border-radius:4px">{{ name }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% if sems %}<div class="tabs">{% for n in sems %}<a href="?sem={{ n }}" class="{{ 'on' if n == sem }}">{{ T('Sem') }} {{ n }}</a>{% endfor %}</div>{% else %}<div class="tabs"><a class="on">{{ T('Semester') }} {{ sem }}</a></div>{% endif %}{% endif %}{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main></body></html>

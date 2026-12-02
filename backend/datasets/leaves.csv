@@ -1,0 +1,4 @@
+id,student_id,reason,from_date,to_date,status,reviewed_by,reviewed_on
+1,2,"Fever, doctor advised rest",2026-10-05,2026-10-07,Approved,Prof. Nair,2026-10-12 09:26:20
+2,17,Family function,2026-10-09,2026-10-10,Pending,,
+3,2,due to family function my son cant attend classes tomorrow,2026-11-23,2026-11-23,Approved,Renisha Ma'am,2026-11-22 11:13:21

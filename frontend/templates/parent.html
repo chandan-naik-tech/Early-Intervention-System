@@ -1,29 +1,368 @@
 {% extends "base.html" %}{% block body %}
-<div class="banner"><div><h2>Hello, {{ u.name }}</h2><p>{{ s.name }} · {{ s.roll }} · {{ s.class }}</p></div><button class="no-print" onclick="window.print()">Print report</button></div>
-<div class="tiles no-print"><a href="/assistant">Ask AI coach</a><a href="/messages">Message faculty</a><a href="/leave">Request leave</a><a href="/timetable">View timetable</a></div>
-<div class="grid4"><div class="card"><small>Attendance</small><div class="stat">{{ a.att }}%</div><div class="bar"><i style="width:{{ a.att }}%"></i></div><small>Minimum {{ thresh }}%</small></div>
-<div class="card"><small>Average score</small><div class="stat">{{ a.avg }}</div><div class="bar"><i style="width:{{ a.avg }}%"></i></div><small>Weakest: {{ weak }}</small></div>
-<div class="card"><small>Predicted final score</small><div class="stat">{{ a.pred }}</div><div class="bar"><i style="width:{{ a.pred }}%"></i></div><small>XGBoost model</small></div>
-<div class="card"><small>Class rank</small><div class="stat">#{{ rank }}</div><small>of {{ total }} students</small></div></div>
-<div class="card {{ 'risk' if a.risk else 'safe' }}"><h3>{{ 'Needs attention' if a.risk else 'On track' }}</h3>{% for w in a.why %}<div>• {{ w }}</div>{% endfor %}<p><b>AI summary ({{ lang }}):</b> {{ text }}</p></div>
-<div class="grid"><div class="card"><h4>AI study plan</h4><ul class="plan" id="plan"><li>Writing your plan...</li></ul></div>
-<div class="card"><h4>What-if simulator</h4><small>Move the sliders to see how the predicted score changes.</small>
-<label>Attendance <b id="sav">{{ a.att|round|int }}</b>%<input id="sa" type="range" min="0" max="100" value="{{ a.att|round|int }}"></label>
-<label>Average score <b id="smv">{{ a.avg|round|int }}</b><input id="sm" type="range" min="0" max="100" value="{{ a.avg|round|int }}"></label>
-<label>Assignment lateness <b id="slv">{{ a.late|round|int }}</b> days<input id="sl" type="range" min="-2" max="10" value="{{ a.late|round|int }}"></label>
-<div class="big" id="sv">{{ a.pred }}</div><span id="sr" class="tag p">Adjust to simulate</span></div>
-<div class="card"><h4>Attendance calendar (last 42 days)</h4><div class="heat">{% for p in heat %}<i class="{{ 'p' if p }}"></i>{% endfor %}</div><small>Coloured = present, grey = absent</small></div></div>
-<div class="grid"><div class="card" style="text-align:center"><h4>Risk gauge</h4><div style="max-width:170px;margin:auto"><canvas id="g"></canvas></div></div><div class="card"><h4>Weekly attendance</h4><canvas id="t"></canvas></div><div class="card"><h4>Marks by subject</h4><canvas id="b"></canvas></div></div>
-<div class="grid">{% include "_today.html" %}<div class="card"><h4>Smart insights</h4>{% for t,ok in ins %}<div class="note" style="color:{{ '#4a6fa5' if ok else '#b3202a' }}">{{ '▲' if ok else '▼' }} {{ t }}</div>{% endfor %}</div>
-<div class="card"><h4>Goal planner (AI model)</h4><small>What must improve to reach a target final score?</small><br><input id="gt" type="number" min="1" max="100" value="60" style="width:90px"> <button type="button" onclick="goal()">Plan it</button><p id="gr"></p></div></div>
-<div class="grid"><div class="card"><h3>Today's classes ({{ today }})</h3>{% for c in classes %}<div class="note"><b>{{ c.time }}</b> {{ c.subject }} · {{ c.faculty }}</div>{% endfor %}</div>
-<div class="card"><h3>Notifications</h3>{% for x in notes %}<div class="note"><b>Alert</b> {{ x.message }}</div>{% endfor %}{% for l in leaves %}<div class="note"><b>Leave</b> {{ l.from_date }} to {{ l.to_date }}: {{ l.status }}</div>{% endfor %}{% for n in news %}<div class="note"><b>{{ n.title }}</b> {{ n.body }}</div>{% endfor %}</div></div>
-<div class="grid"><div class="card overflow"><h3>Exam marks</h3><table><tr><th>Subject</th><th>Exam</th><th>Score</th></tr>{% for m in marks %}<tr><td>{{ m.subject }}</td><td>{{ m.exam }}</td><td>{{ m.score }}</td></tr>{% endfor %}</table></div>
-<div class="card"><h3>Assignments</h3>{% for x in subs %}<div class="note">{{ x.title }}: {{ (x.days_late ~ ' day(s) late') if x.days_late > 0 else 'On time' }}</div>{% endfor %}</div></div>
+
+{# ── PORTAL ALERT BANNER (shown at very top when advisor sends a portal alert) ── #}
+{% if portal_notes %}
+<div id="portal-alert-banner" style="
+  background:linear-gradient(135deg,#b91c1c 0%,#d64550 100%);
+  color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:16px;
+  box-shadow:0 4px 16px rgba(214,69,80,0.35);animation:pulse-banner 1.5s ease-in-out 3;
+  display:flex;flex-direction:column;gap:8px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-size:1.6rem;animation:ring-bell 1s ease-in-out 3">🚨</span>
+      <div>
+        <b style="font-size:1.05rem;letter-spacing:0.01em">{{ T("Portal Alert from Your Class Advisor") if is_student else T("Portal Alert from Your Child's Advisor") }}</b>
+        <small style="display:block;opacity:0.85;margin-top:1px">{{ portal_notes|length }} {{ T('new alert(s) — please read below') if 'new alert(s) — please read below' in tr_bundle else 'new alert(s)' }}</small>
+      </div>
+    </div>
+    <form method="post" action="/notifications/dismiss" style="margin:0">
+      <input type="hidden" name="type" value="alert">
+      <input type="hidden" name="id" value="{{ portal_notes[0].id }}">
+      <button type="submit" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.5);color:#fff;padding:5px 14px;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.85rem">
+        ✓ {{ T('Dismiss Latest') }}
+      </button>
+    </form>
+  </div>
+  {% for pn in portal_notes %}
+  <div style="background:rgba(0,0,0,0.18);border-radius:7px;padding:10px 14px;font-size:0.93rem;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <span>{{ pn.message }}</span>
+    <form method="post" action="/notifications/dismiss" style="margin:0;flex-shrink:0">
+      <input type="hidden" name="type" value="alert">
+      <input type="hidden" name="id" value="{{ pn.id }}">
+      <button type="submit" title="{{ T('Dismiss') }}" style="background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:1.3rem;line-height:1;padding:0 2px">&times;</button>
+    </form>
+  </div>
+  {% endfor %}
+  <div style="font-size:0.82rem;opacity:0.8;margin-top:2px">
+    💬 <a href="/messages" style="color:#fff;font-weight:700;text-decoration:underline">{{ T('Message your advisor') }}</a> &nbsp;|&nbsp;
+    🤖 <a href="/assistant" style="color:#fff;font-weight:700;text-decoration:underline">{{ T('Ask AI Coach for help') }}</a>
+  </div>
+</div>
+<style>
+@keyframes pulse-banner{0%,100%{box-shadow:0 4px 16px rgba(214,69,80,0.35)}50%{box-shadow:0 4px 32px rgba(214,69,80,0.7)}}
+@keyframes ring-bell{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(15deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(10deg)}}
+</style>
+{% endif %}
+{# ── END PORTAL ALERT BANNER ── #}
+
+{% set ot = (subs|selectattr('days_late', 'le', 0)|list|length) / (subs|length or 1) * 100 %}
+{% set mood = ('risk', '😟', T('Needs attention')) if a.risk else ('mid', '🙂', T('Keep going')) if a.pred < 60 else ('ok', '😄', T('Doing great')) %}
+<div class="hero2"><div><div class="av">{{ s.name[0] }}</div><h2>{{ s.name }}</h2><p class="muted">{{ 'USN: ' ~ s.usn ~ ' · ' if s.usn }}{{ scope_text }} · {{ s.class }} · {{ T('Rank') }} #{{ rank }} {{ T('of') }} {{ total }}</p>
+<div class="mood {{ mood[0] }}"><span class="face">{{ mood[1] }}</span><b>{{ mood[2] }}</b></div>
+<div class="legend"><span><i style="background:#d64550"></i>{{ T('Attendance') }} <b>{{ a.att }}%</b> <small>({{ T('Min required: 75%') }})</small></span><span><i style="background:#f08a8f"></i>{{ T('Marks') }} <b>{{ a.avg }}/25</b></span><span><i style="background:#f2a900"></i>{{ T('Assignments on time') }} <b>{{ ot|round|int }}%</b></span></div>
+<button class="no-print" style="margin-top:14px" onclick="window.print()">🖨️ {{ T('Print report') }}</button></div>
+<svg viewBox="0 0 220 220" class="rings" role="img" aria-label="Attendance {{ a.att }} percent, marks {{ a.avg }}, assignments on time {{ ot|round|int }} percent"><g transform="rotate(-90 110 110)" fill="none" stroke-linecap="round" stroke-width="16">
+<circle cx="110" cy="110" r="94" stroke="#f6dede"/><circle id="r1" class="fg" cx="110" cy="110" r="94" stroke="#d64550" stroke-dasharray="590.6" stroke-dashoffset="590.6"/>
+<circle cx="110" cy="110" r="74" stroke="#f6dede"/><circle id="r2" class="fg" cx="110" cy="110" r="74" stroke="#f08a8f" stroke-dasharray="465" stroke-dashoffset="465"/>
+<circle cx="110" cy="110" r="54" stroke="#f6dede"/><circle id="r3" class="fg" cx="110" cy="110" r="54" stroke="#f2a900" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></g>
+<text x="110" y="114" text-anchor="middle" class="rc">{{ a.pred|round|int }}</text><text x="110" y="134" text-anchor="middle" class="rs">{{ T('predicted score') }}</text></svg></div>
+<div class="story no-print"><h4>{{ T("This week's story") }} · {{ lang }}</h4><div class="bars" id="bars"></div><div class="sbody"><button id="prev" aria-label="Previous">‹</button><div><div class="se" id="se">✨</div><p id="st"></p></div><button id="next" aria-label="Next">›</button></div></div>
+<div class="tiles no-print"><a href="/academics">{{ T('📊 Academics') }}</a><a href="/assistant">{{ T('🤖 Ask AI coach') }}</a><a href="/messages">{{ T('💬 Message faculty') }}</a><a href="/leave">{{ T('📝 Request leave') }}</a><a href="/timetable">{{ T('🗓️ Timetable') }}</a></div>
+<div class="tabs2 no-print"><button data-t="today" onclick="show('today')">{{ T('Today') }}</button><button data-t="prog" onclick="show('prog')">{{ T('Progress') }}</button><button data-t="acad" onclick="show('acad')">{{ T('📊 Academics') }}</button><button data-t="ai" onclick="show('ai')">{{ T('AI tools') }}</button><button data-t="more" onclick="show('more')">{{ T('Marks & news') }}</button></div>
+<section class="pane" id="p-today"><div class="grid">
+<div class="card" style="padding:18px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div>
+      <h4 style="margin:0 0 2px;font-size:1.15rem;color:var(--deep)">{{ T("Today's attendance") }}</h4>
+      <small style="color:#666">{{ s.name }} · {{ T(today) }}</small>
+    </div>
+    {% if child_today_att.total_marked > 0 %}
+      <span class="tag {{ 's' if child_today_att.absent_count == 0 else 'r' }}" style="font-weight:700;font-size:0.85rem;padding:4px 12px">
+        {{ child_today_att.present_count }} / {{ child_today_att.total_marked }} {{ T('present') }} ({{ child_today_att.att_pct }}%)
+      </span>
+    {% endif %}
+  </div>
+
+  {% if child_today_att.marked or child_today_att.pending %}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <!-- Marked Attendance Records for Today -->
+      {% for item in child_today_att.marked %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f9fafb;border-radius:8px;border-left:4px solid {{ item.color }}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:10px;height:10px;border-radius:50%;background:{{ item.color }};flex-shrink:0"></span>
+          <div>
+            <b style="font-size:1rem;color:var(--deep)">{{ item.subject }}</b>
+            <small style="display:block;color:#666">{{ item.marked_by }}{{ ' · ' ~ item.time|t12 if item.time }}</small>
+          </div>
+        </div>
+        <div>
+          {% if item.present %}
+            <span class="tag s" style="background:#28a745;color:#fff;font-weight:700;padding:4px 12px;font-size:0.85rem">
+              ✅ {{ T('Present') }}
+            </span>
+          {% else %}
+            <span class="tag r" style="background:#dc3545;color:#fff;font-weight:700;padding:4px 12px;font-size:0.85rem">
+              ❌ {{ T('Absent') }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Scheduled Classes Today Not Yet Marked -->
+      {% for item in child_today_att.pending %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#fff;border-radius:8px;border:1px dashed #e2e8f0;border-left:4px solid {{ item.color }}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="width:10px;height:10px;border-radius:50%;background:{{ item.color }};flex-shrink:0"></span>
+          <div>
+            <b style="font-size:0.95rem;color:#555">{{ item.subject }}</b>
+            <small style="display:block;color:#888">{{ item.faculty }} · {{ item.time|t12 }}</small>
+          </div>
+        </div>
+        <div>
+          <span class="tag" style="background:#6c757d;color:#fff;font-size:0.78rem;padding:3px 10px">
+            ⏳ {{ T('Not marked yet') }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="margin:10px 0 0;color:#777;font-size:0.92rem">{{ T('No attendance has been recorded for today yet.') }}</p>
+  {% endif %}
+</div>
+<div class="card tl"><h4>{{ T("Today's classes") }} ({{ T(today) }})</h4>{% for c in classes %}<div class="note"><b>{{ c.time|t12 }}</b><span>{{ c.subject }}{{ ' · ' ~ c.faculty if c.faculty }}</span></div>{% else %}<small style="color:#777">{{ T('No classes scheduled for today.') }}</small>{% endfor %}</div>
+<div class="card tl">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <h4 style="margin:0">{{ T('Notifications') }}{% if portal_notes %} <span style="background:#d64550;color:#fff;border-radius:50%;font-size:0.75rem;padding:1px 7px;vertical-align:middle;font-weight:700">{{ portal_notes|length }}</span>{% endif %}</h4>
+    {% if notes or leaves or news or portal_notes %}
+    <form method="post" action="/notifications/clear" style="margin:0">
+      <button type="submit" class="sm" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;cursor:pointer;border-radius:6px;font-size:0.75rem;padding:2px 8px;font-weight:700">
+        🗑️ {{ T('Clear all') }}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% if notes or leaves or news or portal_notes %}
+    {% for x in notes %}
+    <div class="note" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="display:flex;align-items:flex-start;gap:8px"><b>🔔</b><span>{{ x.message }}</span></div>
+      <form method="post" action="/notifications/dismiss" style="margin:0;flex-shrink:0">
+        <input type="hidden" name="type" value="alert">
+        <input type="hidden" name="id" value="{{ x.id }}">
+        <button type="submit" title="{{ T('Dismiss') }}" style="background:none;border:none;color:#999;cursor:pointer;padding:0 4px;font-size:1.15rem;line-height:1">&times;</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% for l in leaves %}
+    <div class="note" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="display:flex;align-items:flex-start;gap:8px"><b>📝</b><span>{{ T('Leave') }} {{ l.from_date }} to {{ l.to_date }}: {{ l.status }}</span></div>
+      <form method="post" action="/notifications/dismiss" style="margin:0;flex-shrink:0">
+        <input type="hidden" name="type" value="leave">
+        <input type="hidden" name="id" value="{{ l.id }}">
+        <button type="submit" title="{{ T('Dismiss') }}" style="background:none;border:none;color:#999;cursor:pointer;padding:0 4px;font-size:1.15rem;line-height:1">&times;</button>
+      </form>
+    </div>
+    {% endfor %}
+    {% for n in news %}
+    <div class="note" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="display:flex;align-items:flex-start;gap:8px"><b>📢</b><span><b style="min-width:0;color:inherit">{{ n.title }}</b> {{ n.body }}</span></div>
+      <form method="post" action="/notifications/dismiss" style="margin:0;flex-shrink:0">
+        <input type="hidden" name="type" value="news">
+        <input type="hidden" name="id" value="{{ n.id }}">
+        <button type="submit" title="{{ T('Dismiss') }}" style="background:none;border:none;color:#999;cursor:pointer;padding:0 4px;font-size:1.15rem;line-height:1">&times;</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <small style="color:#777;display:block;padding:8px 0">{{ T('No new notifications') }}</small>
+  {% endif %}
+</div></div></section>
+<section class="pane" id="p-prog" hidden><div class="grid"><div class="card"><h4>{{ T('Weekly attendance') }}</h4><canvas id="t"></canvas></div><div class="card"><h4>{{ T('Marks by subject') }}</h4><canvas id="b"></canvas></div>
+<div class="card"><h4>{{ T('Why this prediction? (Explainable AI)') }}</h4><small>{{ T('Blue pushes the score up, red pulls it down, compared with the class average.') }}</small><canvas id="ex" height="150"></canvas></div>
+<div class="card"><h4>{{ T('Attendance calendar (42 days)') }}</h4><div class="heat">{% for p in heat %}<i class="{{ 'p' if p }}"></i>{% endfor %}</div><small>{{ T('Coloured = present, grey = absent') }}</small></div></div></section>
+<section class="pane" id="p-acad" hidden>
+  <div class="grid4" style="margin-bottom:16px">
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">{{ T('ATTENDANCE') }}</small>
+      <div style="font-size:1.6rem;font-weight:800;color:{{ 'var(--red)' if a.att < thresh else 'var(--green)' }}">{{ a.att }}%</div>
+      <small style="color:#777">{{ T('Min required: 75%') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">{{ T('AVG CIE (THEORY)') }}</small>
+      <div style="font-size:1.6rem;font-weight:800;color:var(--deep)">{{ a.avg }} <small style="font-size:0.85rem;opacity:0.7">/ 25</small></div>
+      <small style="color:#777">{{ T('Continuous evaluation') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">{{ T('LAB EXAMS') }}</small>
+      <div style="margin-top:4px"><span class="tag" style="background:#6c757d;font-size:0.88rem;padding:3px 10px;font-weight:600">{{ T('Not yet taken') }}</span></div>
+      <small style="color:#777">{{ T('Held at end of semester (100 Marks)') }}</small>
+    </div>
+    <div class="card" style="padding:14px">
+      <small style="display:block;color:var(--deep);font-weight:700">{{ T('SEM EXAM RESULT') }}</small>
+      <div style="margin-top:4px"><span class="tag" style="background:#6c757d;font-size:0.88rem;padding:3px 10px;font-weight:600">{{ T('Not yet completed') }}</span></div>
+      <small style="color:#777">{{ T('Held in January') }}</small>
+    </div>
+  </div>
+
+  <!-- SECTION 1: THEORY COURSES -->
+  <div class="card overflow" style="margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h4 style="margin:0;font-size:1.15rem;color:var(--deep)">📖 {{ T('Theory Courses · Continuous Internal Evaluation') }}</h4>
+        <small style="color:#666">{{ T('Evaluated out of 25 marks per internal · Semester final exams held in January') }}</small>
+      </div>
+      <a href="/academics" class="btn" style="text-decoration:none;font-size:0.82rem;padding:6px 14px;background:#4a6fa5">🔍 {{ T('Detailed View →') }}</a>
+    </div>
+    <table>
+      <thead>
+        <tr style="background:#fff9f9">
+          <th style="min-width:140px">{{ T('Subject') }}</th>
+          <th style="min-width:130px">{{ T('Faculty') }}</th>
+          <th style="text-align:center;min-width:95px">{{ T('1st Internal') }}</th>
+          <th style="text-align:center;min-width:95px">{{ T('2nd Internal') }}</th>
+          <th style="text-align:center;min-width:95px">{{ T('Assignment') }}</th>
+          <th style="text-align:center;min-width:95px">{{ T('Avg CIE') }}</th>
+          <th style="text-align:center;min-width:110px">{{ T('Attendance') }}</th>
+          <th style="text-align:center;min-width:90px">{{ T('Att. %') }}</th>
+          <th style="text-align:center;min-width:140px">{{ T('Sem Exam Result') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in theory_courses %}
+        <tr>
+          <td>
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ sub.color }};margin-right:6px"></span>
+            <b>{{ sub.subject }}</b>
+          </td>
+          <td style="color:#555;font-size:0.9rem">{{ sub.faculty }}</td>
+          <td style="text-align:center">
+            {% if sub.ia1 is not none %}
+              <b style="color:var(--deep)">{{ sub.ia1 }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if sub.ia2 is not none %}
+              <b style="color:var(--deep)">{{ sub.ia2 }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if sub.assignment is not none %}
+              <b style="color:var(--deep)">{{ sub.assignment }}</b><small style="opacity:0.6">/25</small>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if sub.avg_score is not none %}
+              <span class="tag s" style="font-weight:700">
+                {{ sub.avg_score }}<small style="opacity:0.7">/25</small>
+              </span>
+            {% else %}<span style="color:#aaa">-</span>{% endif %}
+          </td>
+          <td style="text-align:center;font-size:0.92rem">
+            <b>{{ sub.attended }}</b> <small style="opacity:0.6">/ {{ sub.total_classes }}</small>
+          </td>
+          <td style="text-align:center">
+            {% if sub.att_pct is not none %}
+              <span class="tag {{ 'r' if sub.att_pct < thresh else 's' }}" style="font-weight:700">
+                {{ sub.att_pct }}%
+              </span>
+            {% else %}
+              <span style="color:#aaa">-</span>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if sub.sem_exam and sub.sem_exam != 'Not yet completed' %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ sub.sem_exam }}</b>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:3px 10px;font-weight:600">{{ T('Not yet completed') }}</span>
+              <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held in January') }}</small>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;padding:18px;color:#888">{{ T('No theory courses found.') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 2: LABORATORY PRACTICAL COURSES -->
+  <div class="card overflow" style="border-left:5px solid #20639b">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h4 style="margin:0;font-size:1.15rem;color:var(--deep)">🔬 {{ T('Laboratory Practical Courses') }}</h4>
+        <small style="color:#666">{{ T('Held of 100 marks at end of semester (No theory internals)') }}</small>
+      </div>
+      <span class="tag" style="background:#20639b;font-size:0.8rem;padding:3px 10px">{{ T('Practical Labs') }}</span>
+    </div>
+    <table>
+      <thead>
+        <tr style="background:#f4f8fc">
+          <th style="min-width:140px">{{ T('Subject') }}</th>
+          <th style="min-width:130px">{{ T('Faculty') }}</th>
+          <th style="text-align:center;min-width:150px">{{ T('Internal Lab Exam') }} (100)</th>
+          <th style="text-align:center;min-width:150px">{{ T('External Lab Exam') }} (100)</th>
+          <th style="text-align:center;min-width:110px">{{ T('Lab Attendance') }}</th>
+          <th style="text-align:center;min-width:90px">{{ T('Att. %') }}</th>
+          <th style="text-align:center;min-width:140px">{{ T('Exam Note') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lab in lab_courses %}
+        <tr>
+          <td>
+            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{{ lab.color }};margin-right:6px"></span>
+            <b>{{ lab.subject }}</b>
+          </td>
+          <td style="color:#555;font-size:0.9rem">{{ lab.faculty }}</td>
+          <td style="text-align:center">
+            {% if lab.internal_lab_exam is not none %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ lab.internal_lab_exam }}</b><small style="opacity:0.6">/100</small>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:3px 10px;font-weight:600">{{ T('Not yet taken') }}</span>
+              <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held at end of semester (100 Marks)') }}</small>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            {% if lab.external_lab_exam is not none %}
+              <b style="font-size:1.05rem;color:var(--deep)">{{ lab.external_lab_exam }}</b><small style="opacity:0.6">/100</small>
+            {% else %}
+              <span class="tag" style="background:#6c757d;font-size:0.78rem;padding:3px 10px;font-weight:600">{{ T('Not yet taken') }}</span>
+              <small style="display:block;font-size:0.72rem;color:#777;margin-top:2px">{{ T('Held at end of semester (100 Marks)') }}</small>
+            {% endif %}
+          </td>
+          <td style="text-align:center;font-size:0.92rem">
+            <b>{{ lab.attended }}</b> <small style="opacity:0.6">/ {{ lab.total_classes }}</small>
+          </td>
+          <td style="text-align:center">
+            {% if lab.att_pct is not none %}
+              <span class="tag {{ 'r' if lab.att_pct < thresh else 's' }}" style="font-weight:700">
+                {{ lab.att_pct }}%
+              </span>
+            {% else %}
+              <span style="color:#aaa">-</span>
+            {% endif %}
+          </td>
+          <td style="text-align:center">
+            <span class="tag p" style="font-size:0.78rem">{{ T('Held at end of semester (100 Marks)') }}</span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;padding:18px;color:#888">{{ T('No laboratory practical courses found.') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="pane" id="p-ai" hidden><div class="grid"><div class="card"><h4>{{ T('AI study plan') }}</h4><ul class="plan" id="plan"><li>{{ T('Writing your plan...') }}</li></ul></div>
+<div class="card"><h4>{{ T('What-if simulator') }}</h4><label>{{ T('Attendance') }} <b id="sav">{{ a.att|round|int }}</b>%<input id="sa" type="range" min="0" max="100" value="{{ a.att|round|int }}"></label><label>{{ T('AVG CIE (THEORY)') }} <b id="smv">{{ a.avg|round|int }}</b>/25<input id="sm" type="range" min="0" max="25" value="{{ a.avg|round|int }}"></label>
+<label>{{ T('Assignment lateness') }} <b id="slv">{{ a.late|round|int }}</b> {{ T('days') }}<input id="sl" type="range" min="-2" max="10" value="{{ a.late|round|int }}"></label><div class="big" id="sv">{{ a.pred }}</div><span id="sr" class="tag p">{{ T('Move a slider') }}</span></div>
+<div class="card"><h4>{{ T('Goal planner') }}</h4><small>{{ T('What must improve to reach a target score?') }}</small><br><input id="gt" type="number" min="1" max="100" value="60" style="width:90px"> <button type="button" onclick="goal()">{{ T('Plan it') }}</button><p id="gr"></p></div></div></section>
+<section class="pane" id="p-more" hidden><div class="grid"><div class="card overflow"><h4>{{ T('Exam marks') }}</h4><table><tr><th>{{ T('Subject') }}</th><th>{{ T('Exam') }}</th><th>{{ T('Total') }}</th></tr>{% for m in marks %}<tr><td>{{ m.subject }}</td><td>{{ m.exam }}</td><td>{{ m.score }}</td></tr>{% endfor %}</table></div>
+<div class="card overflow"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px"><h4 style="margin:0">{{ T('Assignments') }}</h4><a href="/assignments" style="font-size:0.8rem;color:var(--brand);text-decoration:none;font-weight:700">{{ T('Detailed View →') }}</a></div>{% for x in subs %}<div class="note" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:8px;border-radius:8px;background:#fff;border:1px solid #f1f5f9;border-left:4px solid {{ '#b3202a' if (x.days_late or 0) > 0 else '#2e7d32' }}"><div><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">{% if x.subject %}<span class="tag" style="background:#5c1a20;color:#fff;font-size:0.75rem;padding:2px 7px;font-weight:700">{{ x.subject }}</span>{% endif %}<b style="font-size:0.92rem;color:var(--deep)">{{ x.title }}</b></div><div style="font-size:0.78rem;color:#666">{% if x.due_date %}<span>📅 {{ T('Last Date (Due)') }}: <b>{{ x.due_date }}</b></span>{% endif %}{% if x.submitted_date %}<span style="margin-left:8px">&bull; {{ T('Submission Date') }}: <b>{{ x.submitted_date }}</b></span>{% elif x.status == 'pending' %}<span style="margin-left:8px;color:#d97706">&bull; <b>{{ T('Pending') }}</b></span>{% endif %}</div></div><div style="text-align:right">{% if x.status == 'pending' %}{% if (x.days_late or 0) > 0 %}<span class="tag r" style="font-size:0.75rem;font-weight:700">⚠️ {{ T('Overdue') }} ({{ x.days_late }}d)</span>{% else %}<span class="tag" style="background:#fef3c7;color:#92400e;font-size:0.75rem;font-weight:700">⏳ {{ T('Pending') }}</span>{% endif %}{% elif (x.days_late or 0) > 0 %}<span class="tag r" style="font-size:0.75rem;font-weight:700">{{ x.days_late }} {{ T('day(s) late') }}</span>{% else %}<span class="tag s" style="font-size:0.75rem;font-weight:700">✓ {{ T('On time') }}</span>{% endif %}</div></div>{% else %}<p class="muted">{{ T('No assignments recorded.') }}</p>{% endfor %}</div></div></section>
 <script>const $=i=>document.getElementById(i),A={{ att|tojson }},M={{ subj|tojson }},Y={scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}};
-new Chart($('g'),{type:'doughnut',data:{datasets:[{data:[{{ a.pred }},{{ 100 - a.pred }}],backgroundColor:['{{ "#b3202a" if a.risk else "#4a6fa5" }}','#f3dede']}]},options:{cutout:'72%'}});
-new Chart($('t'),{type:'line',data:{labels:A.map(x=>'Wk '+x[0]),datasets:[{data:A.map(x=>x[1]),borderColor:'#d64550',tension:.3}]},options:Y});
+const ring=(i,c,p)=>setTimeout(()=>$(i).style.strokeDashoffset=c*(1-Math.min(100,Math.max(0,p))/100),150);ring('r1',590.6,{{ a.att }});ring('r2',465,{{ (a.avg * 4)|round(1) }});ring('r3',339.3,{{ ot|round(1) }});
+const sent=({{ text|tojson }}).split(/(?<=[.!?।])\s+/).filter(Boolean).slice(0,3),S=sent.map((t,i)=>({e:['📋','📈','💡'][i],t})).concat({{ ins|tojson }}.map(([t,k])=>({e:k?'🌟':'⚠️',t}))),bars=$('bars');let k=0,tm;
+bars.innerHTML=S.map(()=>'<i><b></b></i>').join('');
+function go(n){k=(n+S.length)%S.length;$('se').textContent=S[k].e;$('st').textContent=S[k].t;[...bars.children].forEach((x,i)=>{const b=x.firstChild;b.style.transition='none';b.style.width=i<k?'100%':'0'});clearTimeout(tm);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=bars.children[k].firstChild;b.style.transition='width 5s linear';b.style.width='100%'}));tm=setTimeout(()=>go(k+1),5000)}
+$('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);go(0);
+let drawn=0;function show(t){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+t);document.querySelectorAll('.tabs2 button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='prog'&&!drawn){drawn=1;charts()}}
+function charts(){new Chart($('t'),{type:'line',data:{labels:A.map(x=>'Wk '+x[0]),datasets:[{data:A.map(x=>x[1]),borderColor:'#d64550',tension:.3}]},options:Y});
 new Chart($('b'),{type:'bar',data:{labels:M.map(x=>x[0]),datasets:[{data:M.map(x=>x[1]),backgroundColor:'#f08a8f'}]},options:Y});
+fetch('/api/explain/{{ s.id }}').then(r=>r.json()).then(d=>new Chart($('ex'),{type:'bar',data:{labels:d.items.map(x=>x[0]),datasets:[{data:d.items.map(x=>x[1]),backgroundColor:d.items.map(x=>x[1]>=0?'#4a6fa5':'#b3202a')}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}}))}
 fetch('/api/plan').then(r=>r.json()).then(d=>$('plan').innerHTML=d.lines.map(l=>'<li>'+l+'</li>').join(''));
-function sim(){fetch(`/api/predict?att=${$('sa').value}&avg=${$('sm').value}&late=${$('sl').value}`).then(r=>r.json()).then(d=>{$('sv').textContent=d.pred;$('sr').textContent=d.risk?'At risk':'On track';$('sr').className='tag '+(d.risk?'r':'s')})}
-['sa','sm','sl'].forEach(i=>$(i).oninput=()=>{$({sa:'sav',sm:'smv',sl:'slv'}[i]).textContent=$(i).value;sim()});function goal(){$('gr').textContent='Working...';fetch('/api/goal?target='+$('gt').value).then(r=>r.json()).then(d=>$('gr').textContent=d.text)}</script>{% endblock %}
+function sim(){fetch(`/api/predict?att=${$('sa').value}&avg=${$('sm').value * 4}&late=${$('sl').value}`).then(r=>r.json()).then(d=>{$('sv').textContent=d.pred;$('sr').textContent=d.risk?'{{ T("At risk") }}':'{{ T("On track") }}';$('sr').className='tag '+(d.risk?'r':'s')})}
+['sa','sm','sl'].forEach(i=>$(i).oninput=()=>{$({sa:'sav',sm:'smv',sl:'slv'}[i]).textContent=$(i).value;sim()});
+function goal(){$('gr').textContent={{ T('Working...')|tojson }};fetch('/api/goal?target='+$('gt').value).then(r=>r.json()).then(d=>$('gr').textContent=d.text)}
+show('today');</script>{% endblock %}

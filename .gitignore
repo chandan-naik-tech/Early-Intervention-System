@@ -1,0 +1,15 @@
+# Environment & Secrets (keep backend/.env local; set vars in Vercel Dashboard)
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & Deployment
+.vscode/
+.vercel/
+*.log
