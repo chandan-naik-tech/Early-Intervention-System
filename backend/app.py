@@ -1,4 +1,4 @@
-import os, threading
+import os, threading, traceback
 from functools import wraps
 from flask import Flask, g, render_template, request, redirect, session, flash
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -37,6 +37,11 @@ def busy(e):
     msg = "Unable to connect to Neon PostgreSQL database. Check DATABASE_URL in backend/.env or Vercel environment variables."
     if request.method == "POST": flash(msg); return redirect(request.referrer or "/")
     return msg, 503
+
+@app.errorhandler(500)
+def server_error(e):
+    traceback.print_exc()
+    return "Internal Server Error", 500
 
 def migrate():
     """Ensures the Neon PostgreSQL schema, columns, indexes, and default Admin exist."""
